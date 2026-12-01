@@ -579,12 +579,35 @@
     let m = $('.menu');
     if (m) { m.remove(); return; }
     m = document.createElement('div'); m.className = 'menu';
-    m.innerHTML = `<button data-m="logout">Se déconnecter</button><button data-m="delete" class="del">Supprimer mon compte</button>`;
+    m.innerHTML = `<button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mon compte</button>`;
     document.body.appendChild(m);
     m.addEventListener('click', async ev => {
       const k = ev.target.dataset.m; m.remove();
       try {
         if (k === 'logout') { await run(() => fb.signOut(auth)); setMode('login'); }
+        if (k === 'reset') {
+          const n = state.subjects.length, g = state.subjects.reduce((a, s) => a + s.grades.length, 0);
+          if (!n) { toast('Aucune donnée à réinitialiser.'); return; }
+          const ok = await dialog({
+            title: 'Réinitialiser mes données', ok: 'Tout effacer', danger: true,
+            html: `<p>Tes <strong>${n} matière${n > 1 ? 's' : ''}</strong> et <strong>${g} évaluation${g > 1 ? 's' : ''}</strong> seront effacées définitivement, ainsi que l'historique de ta moyenne. Ton compte est conservé : tu pourras réimporter tes notes ou utiliser le template ensuite.</p>
+                   <p>Conseil : exporte d'abord un PDF si tu veux garder une trace.</p>
+                   <label class="field"><span>Tape <strong>EFFACER</strong> pour confirmer</span><input id="d-confirm" autocomplete="off" autocapitalize="characters"></label>`,
+            read: async () => {
+              if ($('#d-confirm').value.trim().toUpperCase() !== 'EFFACER') throw new Error('Tape EFFACER pour confirmer.');
+              const list = [...state.subjects];
+              for (let i = 0; i < list.length; i += 400) {
+                await run(async () => {
+                  const batch = fb.writeBatch(db);
+                  list.slice(i, i + 400).forEach(s => batch.delete(subjRef(s.id)));
+                  await batch.commit();
+                });
+              }
+              return true;
+            }
+          });
+          if (ok) { state.subjects = []; render(); toast('Données réinitialisées'); }
+        }
         if (k === 'delete') {
           const ok = await dialog({
             title: 'Supprimer mon compte', ok: 'Supprimer définitivement', danger: true,
