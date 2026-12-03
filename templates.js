@@ -6,10 +6,10 @@ window.SEMESTER_TEMPLATES = [
   {
     id: 'pge-ba1-s1-2026',
     name: 'PGE Bachelor 1 — Semestre 1 (2026-2027)',
-    note: "Pondérations relevées dans les supports de cours 2026-2027. Les crédits marqués « à confirmer » n'apparaissent dans aucun document : vérifie-les sur MyCourses ou Webaurion.",
+    note: "Pondérations relevées dans les supports de cours 2026-2027. Crédits ECTS confirmés sur Aurion (Mes cours).",
     subjects: [
       {
-        name: 'Business Exploration', code: '1720', ects: null, ectsProvisoire: 4,
+        name: 'Business Exploration', code: '1720', ects: 3,
         source: 'Business Exploration – S’organiser et apprendre en BusExp (2026)',
         evals: [
           ['QCM chapitre 1', 5, 'MCQ1'], ['QCM chapitre 3', 5, 'MCQ2'], ['QCM chapitre 4', 5, 'MCQ3'], ['QCM chapitre 5', 5, 'MCQ4'],
@@ -18,7 +18,7 @@ window.SEMESTER_TEMPLATES = [
         ]
       },
       {
-        name: 'Investigating Business (projet interdisciplinaire)', code: '', ects: 3,
+        name: 'Investigating Business (projet interdisciplinaire)', code: '1704', ects: 3,
         source: 'Slide « Pondérations » du projet (rapport 60 % / oral 40 %, 3 ECTS)',
         evals: [
           ['Rapport – Business Exploration', 30], ['Rapport – Environnement juridique', 15],
@@ -26,7 +26,7 @@ window.SEMESTER_TEMPLATES = [
         ]
       },
       {
-        name: 'Environnement économique', code: '1721', ects: null, ectsProvisoire: 3,
+        name: 'Environnement économique', code: '1721', ects: 2,
         source: 'Environnement économique – Chapitre 0 + export Aurion',
         evals: [['Examen partiel (chap. 0 à 3)', 30, 'MIDT'], ['Examen final', 70]]
       },
@@ -36,17 +36,17 @@ window.SEMESTER_TEMPLATES = [
         evals: [['Examen partiel', 40, 'MIDT'], ['Examen final', 60]]
       },
       {
-        name: 'Environnement juridique', code: '1722', ects: null, ectsProvisoire: 3,
+        name: 'Environnement juridique', code: '1722', ects: 2,
         source: 'Export Aurion (partiel 30 %) ; examen final supposé à 70 %',
         evals: [['Examen partiel', 30, 'MIDT'], ['Examen final (pondération supposée)', 70]]
       },
       {
-        name: 'Méthodes quantitatives et mathématiques', code: '1726', ects: null, ectsProvisoire: 3,
+        name: 'Méthodes quantitatives et mathématiques', code: '1726', ects: 4,
         source: 'Export Aurion (partiel 25 %) ; examen final supposé à 75 %',
         evals: [['Examen partiel', 25, 'MIDT'], ['Examen final (pondération supposée)', 75]]
       },
       {
-        name: 'English for Business', code: '1728', ects: null, ectsProvisoire: 2,
+        name: 'English for Business', code: '1728', ects: 2,
         source: 'English for Business 1728 – présentation 2026',
         evals: [
           ['Participation', 10, 'PARTN'], ['Grammar test 1', 8, 'EXERC1'], ['Grammar test 2', 8, 'EXERC2'], ['Grammar test 3', 8, 'EXERC3'],
@@ -54,7 +54,7 @@ window.SEMESTER_TEMPLATES = [
         ]
       },
       {
-        name: 'Academic & Professional Toolbox 1', code: '4041', ects: null, ectsProvisoire: 2,
+        name: 'Academic & Professional Toolbox 1', code: '4041', ects: 2,
         source: 'Slides séminaire de lancement APTB',
         evals: [
           ['Projet Voltaire', 10], ['Career – CV + profil LinkedIn', 15], ['CC Philo (présentations / débat)', 15],
@@ -63,7 +63,7 @@ window.SEMESTER_TEMPLATES = [
         ]
       },
       {
-        name: 'IT Skills (Compétences bureautiques)', code: '1796', ects: null, ectsProvisoire: 1.5,
+        name: 'IT Skills (Compétences bureautiques)', code: '1796', ects: 1,
         source: 'Kick-off IT Skills 1796 (5 × 0,4 pt + 1 pt + 17 pts sur 20)',
         evals: [
           ['Small test – bloc 1', 2], ['Small test – bloc 2', 2], ['Small test – bloc 3', 2],
@@ -71,20 +71,50 @@ window.SEMESTER_TEMPLATES = [
         ]
       },
       {
-        name: 'Computing Logic', code: '', ects: null, ectsProvisoire: 1.5,
+        name: 'Computing Logic', code: '4042', ects: 1,
         source: 'Computing Logic – Lecture 1',
         evals: [['Devoirs hebdomadaires (projets Scratch)', 25], ['Examen final (40 QCM)', 75]]
       },
       {
-        name: 'Séminaire de Responsabilité', code: '1801', ects: null, ectsProvisoire: 1,
+        name: 'Séminaire de Responsabilité', code: '1801', ects: 1,
         source: 'Syllabus étudiant 2026-2027',
         evals: [['Analyse SWOT + plan de développement', 85], ['Participation', 15]]
       },
       {
-        name: 'Efficacité relationnelle et collective', code: '1723', ects: null, ectsProvisoire: 1,
+        name: 'Efficacité relationnelle et collective', code: '1723', ects: 2,
         source: "Code Aurion 1723 ; les épreuves dépendent de l'atelier (théâtre : participation 60 % + examen 40 % ; autre atelier : vidéo 30 %…), elles sont ajoutées à l'import",
+        evals: []
+      },
+      {
+        name: 'Global History', code: '1732', ects: 2,
+        source: "Code Aurion 1732 ; les épreuves sont ajoutées à l'import Aurion",
         evals: []
       }
     ]
   }
 ];
+
+// Crédits ECTS officiels relevés sur Aurion (« Mes cours », 2026-2027), par code de cours.
+// Au chargement d'un compte, chaque matière reconnue (code Aurion des notes importées, nom du modèle
+// ou intitulé Aurion) reçoit automatiquement ces crédits. Total S1 : 30 ECTS.
+window.ECTS_AURION = {
+  version: '2026-12-03',
+  source: 'Aurion IÉSEG — Mes cours 2026-2027',
+  courses: [
+    { code: '4041', ects: 2, aurion: 'Academic & Professional Toolbox I' },
+    { code: '1720', ects: 3, aurion: 'Business Exploration' },
+    { code: '3328', ects: 0, aurion: 'Chinois 2ème langue (niveau 1)' },
+    { code: '1796', ects: 1, aurion: 'Compétences bureautiques' },
+    { code: '4042', ects: 1, aurion: 'Computing Logic' },
+    { code: '1723', ects: 2, aurion: 'Efficacité relationnelle et collective' },
+    { code: '1728', ects: 2, aurion: 'English for Business S1' },
+    { code: '1721', ects: 2, aurion: 'Environnement économique' },
+    { code: '1722', ects: 2, aurion: 'Environnement juridique' },
+    { code: '3402', ects: 2, aurion: 'Espagnol (niveau 3 BA S1)' },
+    { code: '1732', ects: 2, aurion: 'Global History' },
+    { code: '1726', ects: 4, aurion: 'Méthodes quantitatives et mathématiques' },
+    { code: '1725', ects: 3, aurion: 'Processus de décision du consommateur' },
+    { code: '1704', ects: 3, aurion: 'Projet interdisciplinaire : Investigating Business' },
+    { code: '1801', ects: 1, aurion: 'Séminaire de responsabilité' }
+  ]
+};

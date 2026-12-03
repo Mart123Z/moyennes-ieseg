@@ -192,7 +192,11 @@
     $('#hello').textContent = `Bonjour ${state.user.name}`;
     state.subjects = [];
     render();
-    try { state.subjects = await store.list(); render(); } catch (err) { toast(err.message); }
+    try { state.subjects = await store.list(); render(); } catch (err) { toast(err.message); return; }
+    try {
+      const n = await syncEcts();
+      if (n) { render(); toast(`Crédits ECTS mis à jour pour ${n} matière${n > 1 ? 's' : ''} (Aurion)`); }
+    } catch (err) { console.warn('Synchronisation ECTS impossible', err); }
   }
 
   $('#tab-login').addEventListener('click', () => setMode('login'));
@@ -714,6 +718,43 @@
       rows.push({ sem, course, key, src: `${course}_${key}`, courseName, evalLabel, value: round2(value), weight: round2(weight) });
     }
     return { rows, skipped };
+  }
+  // Crédits ECTS officiels (Aurion) : appliqués automatiquement à chaque matière reconnue du compte
+  function officialCode(s) {
+    const E = window.ECTS_AURION; if (!E) return null;
+    const known = new Set(E.courses.map(c => c.code));
+    const fromGrades = s.grades.map(g => g.src && g.src.split('_')[0]).find(c => known.has(c));
+    if (fromGrades) return fromGrades;
+    const n = norm(s.name);
+    for (const t of window.SEMESTER_TEMPLATES || []) {
+      const m = t.subjects.find(x => x.code && known.has(x.code) && norm(x.name) === n);
+      if (m) return m.code;
+    }
+    const byLabel = E.courses.find(c => norm(c.aurion) === n);
+    if (byLabel) return byLabel.code;
+    const byNum = n.match(/\b(\d{4})$/);
+    return byNum && known.has(byNum[1]) ? byNum[1] : null;
+  }
+  async function syncEcts() {
+    const E = window.ECTS_AURION; if (!E) return 0;
+    let n = 0;
+    for (const s of state.subjects) {
+      const code = officialCode(s); if (!code) continue;
+      const ects = E.courses.find(c => c.code === code).ects;
+      if (s.credits === ects) continue;
+      await store.updateSubject(s, { credits: ects });
+      s.credits = ects; n++;
+    }
+    return n;
+  }
+  {
+    const KEY = 'ectsNoticeClosed:' + ((window.ECTS_AURION || {}).version || '');
+    let closed = false; try { closed = localStorage.getItem(KEY) === '1'; } catch {}
+    $('#ects-notice').hidden = closed;
+    $('#ects-notice-close').addEventListener('click', () => {
+      $('#ects-notice').hidden = true;
+      try { localStorage.setItem(KEY, '1'); } catch {}
+    });
   }
   function tplByCode(code) {
     for (const t of window.SEMESTER_TEMPLATES || []) { const m = t.subjects.find(x => x.code === code); if (m) return m; }

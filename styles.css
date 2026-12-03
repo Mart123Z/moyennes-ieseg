@@ -274,3 +274,10 @@ input[type=file]{font-size:14px;padding:8px 0}
 @media (max-width:600px){.evo-card .evo-fig{height:260px;min-height:260px}.radar-fig{height:300px}.chart-card{padding:16px}}
 .evo-card .evo-fig.multi{height:380px;min-height:380px}
 @media (max-width:600px){.evo-card .evo-fig.multi{height:460px;min-height:460px}.radar-fig{height:320px}}
+
+/* ---------- Bandeau d'information ---------- */
+.notice{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--ice);color:var(--ink);font-size:14px;line-height:1.45;border-bottom:1px solid var(--line)}
+.notice[hidden]{display:none}
+.notice p{margin:0;flex:1}
+.notice-i{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font:700 14px/1 Georgia,serif;font-style:italic}
+.notice .icon-btn{flex:none;width:36px;height:36px}
