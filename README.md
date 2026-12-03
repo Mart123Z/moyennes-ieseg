@@ -30,7 +30,11 @@ Dans Firebase, ouvre **Authentication**, puis **Paramètres** et **Domaines auto
 ## Template S1 (Bachelor 1)
 
 Le bouton **Template S1** ajoute d'un coup les matières du semestre 1 du PGE avec leurs évaluations et pondérations. Les notes sont créées « à venir » : l'étudiant les remplit au fil du semestre.
-Les données du modèle sont dans `templates.js` : pour corriger une pondération ou un crédit ECTS, modifie ce fichier (les ECTS `null` sont « à confirmer » et utilisent `ectsProvisoire`).
+Les données du modèle sont dans `templates.js` : pour corriger une pondération ou un crédit ECTS, modifie ce fichier.
+
+## Crédits ECTS officiels (Aurion)
+
+`templates.js` contient aussi `ECTS_AURION` : les crédits de chaque cours relevés sur Aurion (« Mes cours »), par code. À chaque connexion, le site applique ces crédits aux matières reconnues de **tous les comptes** (par le code Aurion des notes importées, le nom du modèle ou l'intitulé Aurion) et affiche un bandeau d'information en haut de page. Pour changer un crédit, modifie `ECTS_AURION` ; pour réafficher le bandeau, change aussi sa `version`.
 
 ## Import Aurion
 
