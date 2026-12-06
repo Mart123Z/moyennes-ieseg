@@ -6,7 +6,7 @@
   const REST = '#d5dde5';
   const isDark = () => document.documentElement.dataset.theme === 'dark' || (matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light');
   const col = (i, pdf = false) => (i % PALETTE.length === 0 && !pdf && isDark()) ? '#7fb7d6' : PALETTE[i % PALETTE.length];
-  const state = { user: null, subjects: [], mode: 'login', charts: [] };
+  const state = { user: null, subjects: [], mode: 'login', charts: [], viewer: null };
 
   // ---------- Utilitaires ----------
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -72,8 +72,9 @@
     return { label, value: round2(value), weight: round2(weight) };
   }
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const subjCol = () => fb.collection(db, 'users', state.user.uid, 'subjects');
-  const subjRef = id => fb.doc(db, 'users', state.user.uid, 'subjects', id);
+  const dataUid = () => state.viewer ? state.viewer.studentUid : state.user.uid;
+  const subjCol = () => fb.collection(db, 'users', dataUid(), 'subjects');
+  const subjRef = id => fb.doc(db, 'users', dataUid(), 'subjects', id);
   const store = {
     list: () => run(async () => {
       const snap = await fb.getDocs(fb.query(subjCol(), fb.orderBy('position')));
@@ -143,13 +144,14 @@
   }
 
   // ---------- Dialogue ----------
-  function dialog({ title, html, ok = 'Valider', danger = false, read }) {
+  function dialog({ title, html, ok = 'Valider', danger = false, read, cancel = true }) {
     const d = $('#dlg');
     $('#dlg-title').textContent = title;
     $('#dlg-body').innerHTML = html;
     $('#dlg-error').textContent = '';
     const okBtn = $('#dlg-ok');
     okBtn.textContent = ok; okBtn.className = 'btn ' + (danger ? 'danger' : 'primary');
+    $('#dlg-cancel').hidden = !cancel;
     return new Promise(resolve => {
       const onSubmit = async e => {
         if (e.submitter && e.submitter.value === 'cancel') return;
@@ -182,7 +184,8 @@
     $('#auth-error').textContent = '';
   }
   function showAuth() {
-    state.user = null; state.subjects = [];
+    state.user = null; state.subjects = []; state.viewer = null;
+    document.body.classList.remove('viewer');
     destroyCharts();
     $('#app').hidden = true; $('#auth').hidden = false;
   }
@@ -191,13 +194,40 @@
     $('#auth').hidden = true; $('#app').hidden = false;
     $('#hello').textContent = `Bonjour ${state.user.name}`;
     state.subjects = [];
+    state.viewer = null;
+    try {
+      const snap = await fb.getDoc(fb.doc(db, 'parents', u.uid));
+      if (snap.exists()) state.viewer = { studentUid: snap.data().studentUid, studentName: snap.data().studentName || "l'étudiant" };
+    } catch { /* règles non mises à jour ou pas un compte parent : compte étudiant */ }
+    document.body.classList.toggle('viewer', !!state.viewer);
+    $('#evo-title').textContent = state.viewer ? `Évolution de la moyenne de ${state.viewer.studentName}` : 'Évolution de ta moyenne';
+    if (state.viewer) {
+      $('#viewer-name').textContent = state.viewer.studentName;
+      $('#ects-notice').hidden = true;
+    }
     render();
-    try { state.subjects = await store.list(); render(); } catch (err) { toast(err.message); return; }
+    if (!await loadSubjects()) return;
+    if (state.viewer) return; // un parent ne modifie jamais les données
     try {
       const n = await syncEcts();
       if (n) { render(); toast(`Crédits ECTS mis à jour pour ${n} matière${n > 1 ? 's' : ''} (Aurion)`); }
     } catch (err) { console.warn('Synchronisation ECTS impossible', err); }
   }
+
+  async function loadSubjects() {
+    try { state.subjects = await store.list(); delete $('#viewer-empty-text').dataset.locked; render(); return true; }
+    catch (err) {
+      if (state.viewer) {
+        $('#viewer-empty-text').dataset.locked = '1';
+        state.subjects = []; render();
+        $('#viewer-empty-text').textContent = `L'accès aux notes de ${state.viewer.studentName} a été retiré ou n'est plus disponible.`;
+      }
+      else toast(err.message);
+      return false;
+    }
+  }
+  // Le parent voit les nouvelles notes quand il revient sur l'onglet
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.viewer && state.user) loadSubjects(); });
 
   $('#tab-login').addEventListener('click', () => setMode('login'));
   $('#tab-register').addEventListener('click', () => setMode('register'));
@@ -242,7 +272,7 @@
     const o = overall();
     $('#gpa').textContent = fmt(o.avg);
     $('#sum-meta').textContent = !state.subjects.length ? 'Ajoute une matière pour commencer.'
-      : o.n === 0 ? 'Ajoute des notes pour voir ta moyenne.'
+      : o.n === 0 ? (state.viewer ? 'Pas encore de note.' : 'Ajoute des notes pour voir ta moyenne.')
       : `${o.n} matière${o.n > 1 ? 's' : ''} notée${o.n > 1 ? 's' : ''} · ${fmtP(o.credits)} crédits ECTS pris en compte`;
     const target = getTarget();
     $('#sum-bars').innerHTML = state.subjects.map(s => {
@@ -259,7 +289,7 @@
     const t = fmtP(getTarget());
     if (st.need <= 0) return `<p class="need">Objectif ${t}/20 <strong>déjà assuré</strong>, quoi qu'il arrive sur les ${fmtP(st.rest)} % restants.</p>`;
     if (st.need > 20) return `<p class="need">Objectif ${t}/20 hors d'atteinte : il faudrait ${fmt(st.need)}/20 sur les ${fmtP(st.rest)} % restants.</p>`;
-    return `<p class="need">Pour finir à ${t}/20, il te faut <strong>${fmt(st.need)}/20</strong> en moyenne sur les ${fmtP(st.rest)} % restants.</p>`;
+    return `<p class="need">Pour finir à ${t}/20, il ${state.viewer ? '' : 'te '}faut <strong>${fmt(st.need)}/20</strong> en moyenne sur les ${fmtP(st.rest)} % restants.</p>`;
   }
 
   function sparkHTML(s) {
@@ -276,20 +306,21 @@
       <strong class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))}</strong></div>`;
   }
   function cardHTML(s) {
+    const ro = !!state.viewer;
     const st = stats(s);
     const over = st.planned > 100.001;
     const rows = s.grades.map((g, i) => `<tr${isGraded(g) ? '' : ' class="todo"'}>
         <td class="lbl"><span class="dot" style="background:${col(i)}"></span>${esc(g.label)}</td>
-        <td class="n">${isGraded(g) ? fmt(g.value) : `<button class="pill" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}">à venir</button>`}</td><td class="n">${fmtP(g.weight)} %</td>
-        <td class="act"><button class="icon-btn" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Modifier ${esc(g.label)}">${ICON.edit}</button><button class="icon-btn" data-act="del-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Supprimer ${esc(g.label)}">${ICON.del}</button></td>
+        <td class="n">${isGraded(g) ? fmt(g.value) : ro ? '<span class="pill ro">à venir</span>' : `<button class="pill" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}">à venir</button>`}</td><td class="n">${fmtP(g.weight)} %</td>
+        ${ro ? '' : `<td class="act"><button class="icon-btn" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Modifier ${esc(g.label)}">${ICON.edit}</button><button class="icon-btn" data-act="del-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Supprimer ${esc(g.label)}">${ICON.del}</button></td>`}
       </tr>`).join('');
     return `<article class="card" data-id="${s.id}">
       <div class="card-head">
         <div><h3>${esc(s.name)}</h3><div class="sub">${fmtP(s.credits)} crédit${s.credits > 1 ? 's' : ''} ECTS · ${st.nGraded}/${s.grades.length} note${s.grades.length > 1 ? 's' : ''}</div></div>
-        <div class="card-tools">
+        ${ro ? '' : `<div class="card-tools">
           <button class="icon-btn" data-act="edit-subject" data-s="${s.id}" aria-label="Modifier la matière">${ICON.edit}</button>
           <button class="icon-btn" data-act="del-subject" data-s="${s.id}" aria-label="Supprimer la matière">${ICON.del}</button>
-        </div>
+        </div>`}
       </div>
       <div class="card-body">
         <div class="donut"><canvas id="c-${s.id}" role="img" aria-label="Répartition des notes de ${esc(s.name)}"></canvas>
@@ -301,15 +332,15 @@
           ${over ? `<p class="warn">Attention : le total des évaluations dépasse 100 % (${fmtP(st.planned)} %).</p>` : needText(st)}
         </div>
       </div>
-      ${s.grades.length ? `<table><thead><tr><th>Évaluation</th><th class="n">Note /20</th><th class="n">Poids</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
-        : '<p class="none">Pas encore d\'évaluation. Ajoute la première ci-dessous.</p>'}
-      <form class="inline" data-s="${s.id}" novalidate>
+      ${s.grades.length ? `<table><thead><tr><th>Évaluation</th><th class="n">Note /20</th><th class="n">Poids</th>${ro ? '' : '<th></th>'}</tr></thead><tbody>${rows}</tbody></table>`
+        : `<p class="none">Pas encore d'évaluation.${ro ? '' : ' Ajoute la première ci-dessous.'}</p>`}
+      ${ro ? '' : `<form class="inline" data-s="${s.id}" novalidate>
         <label>Évaluation<input name="label" maxlength="100" placeholder="ex. Partiel"></label>
         <label>Note /20<input name="value" inputmode="decimal" placeholder="14,5" required></label>
         <label>Poids %<input name="weight" inputmode="decimal" placeholder="${st.unplanned > 0 && st.unplanned < 100 ? fmtP(st.unplanned) : '40'}" required></label>
         <label>Date<input name="date" type="date" value="${todayISO()}" max="${todayISO()}"></label>
         <button class="btn primary" type="submit">Ajouter</button>
-      </form>
+      </form>`}
     </article>`;
   }
 
@@ -462,7 +493,7 @@
     $('#radar-fig').hidden = !ok;
     const below = state.subjects.filter(s => { const a = stats(s).avg; return a != null && a < getTarget(); }).map(s => s.name);
     $('#radar-note').textContent = !ok ? 'Il faut au moins 3 matières notées pour dessiner la toile.'
-      : below.length ? `Sous l'objectif : ${below.join(', ')}.` : `Toutes tes matières notées sont au-dessus de l'objectif (${fmtP(getTarget())}/20).`;
+      : below.length ? `Sous l'objectif : ${below.join(', ')}.` : `Toutes ${state.viewer ? 'les' : 'tes'} matières notées sont au-dessus de l'objectif (${fmtP(getTarget())}/20).`;
     if (ok && window.Chart) state.radar = new Chart($('#radar-canvas'), cfg);
   }
   $('#evo-subject').addEventListener('change', renderEvolution);
@@ -476,7 +507,9 @@
     renderSummary();
     renderEvolution();
     renderRadar();
-    $('#empty').hidden = state.subjects.length > 0;
+    $('#empty').hidden = state.subjects.length > 0 || !!state.viewer;
+    $('#viewer-empty').hidden = state.subjects.length > 0 || !state.viewer;
+    if (state.viewer && !state.subjects.length && !$('#viewer-empty-text').dataset.locked) $('#viewer-empty-text').textContent = `${state.viewer.studentName} n'a pas encore ajouté de notes.`;
     $('#cards').innerHTML = state.subjects.map(cardHTML).join('');
     const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.Chart) state.subjects.forEach(s => {
@@ -501,6 +534,7 @@
   });
 
   $('#cards').addEventListener('submit', async e => {
+    if (state.viewer) { e.preventDefault(); return; }
     const f = e.target.closest('form.inline'); if (!f) return;
     e.preventDefault();
     const s = findSubject(f.dataset.s);
@@ -519,6 +553,7 @@
   });
 
   $('#cards').addEventListener('click', async e => {
+    if (state.viewer) return;
     const b = e.target.closest('button[data-act]'); if (!b) return;
     const s = findSubject(b.dataset.s);
     const g = s && s.grades.find(x => String(x.id) === b.dataset.g);
@@ -583,12 +618,31 @@
     let m = $('.menu');
     if (m) { m.remove(); return; }
     m = document.createElement('div'); m.className = 'menu';
-    m.innerHTML = `<button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mon compte</button>`;
+    m.innerHTML = state.viewer
+      ? `<button data-m="logout">Se déconnecter</button><button data-m="delete-parent" class="del">Supprimer mon compte parent</button>`
+      : `<button data-m="parents">Comptes parents</button><button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mon compte</button>`;
     document.body.appendChild(m);
     m.addEventListener('click', async ev => {
       const k = ev.target.dataset.m; m.remove();
       try {
         if (k === 'logout') { await run(() => fb.signOut(auth)); setMode('login'); }
+        if (k === 'parents' && !state.viewer) await openParents();
+        if (k === 'delete-parent' && state.viewer) {
+          const ok = await dialog({
+            title: 'Supprimer mon compte parent', ok: 'Supprimer', danger: true,
+            html: `<p>Ton accès aux notes de ${esc(state.viewer.studentName)} sera supprimé. Les notes de l'étudiant ne sont pas touchées. Confirme avec ton mot de passe.</p>
+                   <label class="field">Mot de passe<input id="d-pass" type="password" autocomplete="current-password"></label>`,
+            read: async () => {
+              const u = auth.currentUser;
+              await run(() => fb.reauthenticateWithCredential(u, fb.EmailAuthProvider.credential(u.email, $('#d-pass').value)));
+              try { await fb.deleteDoc(fb.doc(db, 'users', state.viewer.studentUid, 'viewers', u.uid)); } catch { /* déjà retiré */ }
+              try { await fb.deleteDoc(fb.doc(db, 'parents', u.uid)); } catch { /* déjà retiré */ }
+              await run(() => fb.deleteUser(u));
+              return true;
+            }
+          });
+          if (ok) { setMode('login'); toast('Compte parent supprimé'); }
+        }
         if (k === 'reset') {
           const n = state.subjects.length, g = state.subjects.reduce((a, s) => a + s.grades.length, 0);
           if (!n) { toast('Aucune donnée à réinitialiser.'); return; }
@@ -625,6 +679,10 @@
                 state.subjects.forEach(s => batch.delete(subjRef(s.id)));
                 await batch.commit();
               });
+              try {
+                const vs = await fb.getDocs(fb.collection(db, 'users', u.uid, 'viewers'));
+                for (const v of vs.docs) await fb.deleteDoc(v.ref);
+              } catch { /* pas de compte parent */ }
               await run(() => fb.deleteUser(u));
               return true;
             }
@@ -884,6 +942,102 @@
   $('#btn-import').addEventListener('click', () => openImport().catch(err => toast(err.message)));
   $('#empty-import').addEventListener('click', () => openImport().catch(err => toast(err.message)));
 
+
+  // ---------- Comptes parents (consultation seule) ----------
+  const MAX_PARENTS = 3;
+  const RULES_MSG = 'Les règles de sécurité Firebase doivent être mises à jour pour activer les comptes parents (voir le README, section « Comptes parents »).';
+  function genPassword() {
+    const W = ['Soleil', 'Tigre', 'Nuage', 'Piano', 'Cerise', 'Fusee', 'Orange', 'Lune', 'Rocher', 'Vague', 'Plume', 'Etoile', 'Jardin', 'Caramel', 'Bambou', 'Comete'];
+    const r = new Uint32Array(3); crypto.getRandomValues(r);
+    return `${W[r[0] % W.length]}-${W[r[1] % W.length]}-${1000 + (r[2] % 9000)}`;
+  }
+  const viewersCol = () => fb.collection(db, 'users', state.user.uid, 'viewers');
+  async function listParents() {
+    const snap = await fb.getDocs(viewersCol());
+    return snap.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  }
+  async function createParent(name, email, pw) {
+    // Application Firebase secondaire : crée le compte parent sans déconnecter l'étudiant
+    const sec = fb.initializeApp(CFG, 'parent-' + Date.now());
+    const secAuth = fb.getAuth(sec);
+    try {
+      await fb.setPersistence(secAuth, fb.inMemoryPersistence);
+      const cred = await run(() => fb.createUserWithEmailAndPassword(secAuth, email, pw));
+      try {
+        await fb.updateProfile(cred.user, { displayName: name });
+        const now = new Date().toISOString();
+        await fb.setDoc(fb.doc(db, 'users', state.user.uid, 'viewers', cred.user.uid), { name, email, createdAt: now });
+        await fb.setDoc(fb.doc(fb.getFirestore(sec), 'parents', cred.user.uid), { studentUid: state.user.uid, studentName: state.user.name, createdAt: now });
+      } catch (err) {
+        try { await fb.deleteDoc(fb.doc(db, 'users', state.user.uid, 'viewers', cred.user.uid)); } catch { /* ignoré */ }
+        try { await fb.deleteUser(cred.user); } catch { /* ignoré */ }
+        throw err && err.code === 'permission-denied' ? new Error(RULES_MSG) : friendly(err);
+      }
+    } finally {
+      try { await fb.signOut(secAuth); } catch { /* ignoré */ }
+      try { await fb.deleteApp(sec); } catch { /* ignoré */ }
+    }
+  }
+  // Retirer l'accès = supprimer l'autorisation. Le compte parent reste reconnu comme parent
+  // (il voit « accès retiré ») et ne devient jamais un compte étudiant vide.
+  async function removeParent(uid) {
+    await run(() => fb.deleteDoc(fb.doc(db, 'users', state.user.uid, 'viewers', uid)));
+  }
+  const parentRow = p => `<li data-p="${esc(p.uid)}"><div><strong>${esc(p.name)}</strong><span>${esc(p.email)}</span></div>
+    <button type="button" class="btn ghost small-btn" data-rm="${esc(p.uid)}">Retirer l'accès</button></li>`;
+
+  async function openParents() {
+    let list = [], rulesOk = true;
+    try { list = await listParents(); } catch (err) { rulesOk = false; }
+    $('#dlg').classList.add('wide');
+    const res = await dialog({
+      title: 'Comptes parents', ok: 'Créer le compte parent',
+      html: `<p>Un compte parent peut <strong>consulter</strong> tes notes, tes moyennes et tes graphiques, sans rien pouvoir ajouter, modifier ou supprimer. Tu peux retirer l'accès à tout moment.</p>
+        ${rulesOk ? '' : `<p class="warn">${esc(RULES_MSG)}</p>`}
+        <ul class="parents" id="parents-list">${list.map(parentRow).join('') || '<li class="muted none-p">Aucun compte parent pour l\'instant.</li>'}</ul>
+        ${list.length >= MAX_PARENTS ? `<p class="muted small">Maximum ${MAX_PARENTS} comptes parents.</p>` : `
+        <h4 class="p-h">Nouveau compte parent</h4>
+        <label class="field">Nom affiché<input id="p-name" maxlength="80" placeholder="ex. Maman, Papa…" autocomplete="off"></label>
+        <label class="field">E-mail du parent <small>(sert d'identifiant et à réinitialiser le mot de passe)</small><input id="p-email" type="email" autocomplete="off" inputmode="email"></label>
+        <label class="field">Mot de passe à lui transmettre<span class="p-pass"><input id="p-pass" autocomplete="off" value="${genPassword()}"><button type="button" class="btn ghost small-btn" id="p-gen">Générer</button></span></label>`}`,
+      read: async () => {
+        if (list.length >= MAX_PARENTS) return null;
+        const name = $('#p-name').value.trim().slice(0, 80), email = $('#p-email').value.trim(), pw = $('#p-pass').value;
+        if (!name) throw new Error('Indique un nom pour le parent (ex. Maman).');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Adresse e-mail du parent invalide.');
+        if (email.toLowerCase() === String(state.user.email).toLowerCase()) throw new Error("Utilise une autre adresse que la tienne.");
+        if (pw.length < 8) throw new Error('Le mot de passe doit faire au moins 8 caractères.');
+        await createParent(name, email, pw);
+        return { name, email, pw };
+      }
+    });
+    $('#dlg').classList.remove('wide');
+    if (!res) return;
+    const url = location.origin + location.pathname;
+    const text = `Moyennes IESEG – accès parent\nSite : ${url}\nE-mail : ${res.email}\nMot de passe : ${res.pw}`;
+    await dialog({
+      title: 'Compte parent créé', ok: 'Terminé', cancel: false,
+      html: `<p>Transmets ces identifiants à ${esc(res.name)} par un moyen privé (SMS, en main propre…). Le parent se connecte avec l'onglet « Connexion ».</p>
+        <pre class="creds" id="creds">${esc(text)}</pre>
+        <button type="button" class="btn ghost" id="copy-creds">Copier les identifiants</button>
+        <p class="muted small">Le mot de passe ne sera plus affiché ensuite. Le parent pourra le changer avec « Mot de passe oublié ? ».</p>`
+    });
+  }
+  // Boutons à l'intérieur de la fenêtre « Comptes parents »
+  document.addEventListener('click', async e => {
+    if (e.target.id === 'p-gen') { $('#p-pass').value = genPassword(); return; }
+    if (e.target.id === 'copy-creds') {
+      try { await navigator.clipboard.writeText($('#creds').textContent); e.target.textContent = 'Copié !'; }
+      catch { const r = document.createRange(); r.selectNodeContents($('#creds')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = 'Sélectionné : fais Copier'; }
+      return;
+    }
+    const b = e.target.closest('[data-rm]'); if (!b || state.viewer) return;
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Confirmer le retrait'; b.classList.add('danger-txt'); return; }
+    b.disabled = true;
+    try { await removeParent(b.dataset.rm); b.closest('li').remove(); toast('Accès parent retiré'); }
+    catch (err) { b.disabled = false; toast(err.message); }
+  });
+
   // ---------- Export PDF ----------
   function donutImage(s) {
     const cv = document.createElement('canvas');
@@ -913,7 +1067,7 @@
     doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
     doc.text('Relevé de moyennes', M, 18);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
-    doc.text(`${state.user.name} - ${state.user.email}`, M, 26);
+    doc.text(state.viewer ? `${state.viewer.studentName} (consultation parent)` : `${state.user.name} - ${state.user.email}`, M, 26);
     doc.text(`Édité le ${today}`, M, 32);
     doc.setFontSize(10); doc.text('Moyenne générale', W - M, 15, { align: 'right' });
     doc.setFont('helvetica', 'bold'); doc.setFontSize(26);
@@ -1002,7 +1156,7 @@
       doc.text('Document indicatif généré par Moyennes IESEG - seul le relevé officiel de l\'école fait foi.', M, 290);
       doc.text(`${i} / ${pages}`, W - M, 290, { align: 'right' });
     }
-    const safe = state.user.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_');
+    const safe = (state.viewer ? state.viewer.studentName : state.user.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_');
     doc.save(`moyennes_${safe}_${new Date().toISOString().slice(0, 10)}.pdf`);
     toast('PDF téléchargé');
   });
