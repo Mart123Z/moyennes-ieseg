@@ -45,6 +45,13 @@ Le site reconnaît chaque matière par son code (ex. `1728`) et chaque épreuve 
 
 Chaque note a une date : celle choisie lors d'un ajout ou d'une modification manuelle, ou le jour de l'import pour les notes nouvelles ou modifiées par un CSV Aurion. Le graphique « Évolution de ta moyenne » recalcule la moyenne (générale ou d'une matière) à chacune de ces dates. Il apparaît aussi dans l'export PDF.
 
+## Comptes parents (consultation seule)
+
+Menu **Compte → Comptes parents** : l'étudiant crée jusqu'à 3 comptes parents (nom, e-mail, mot de passe à transmettre). Le parent se connecte avec l'onglet « Connexion » et voit les moyennes, les notes, les graphiques et peut exporter le PDF, mais ne peut rien ajouter, modifier ni supprimer. L'étudiant peut retirer l'accès à tout moment depuis la même fenêtre.
+
+La lecture seule est garantie par les règles Firestore (pas seulement par l'affichage).
+**À faire une fois** : Firebase → Firestore Database → Règles → coller le contenu de `firestore.rules` → Publier.
+
 ## Mises à jour
 
 Modifie un fichier directement sur GitHub (✏️, puis **Commit changes**). Le site se met à jour tout seul en 1 à 2 minutes.

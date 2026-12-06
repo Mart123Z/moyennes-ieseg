@@ -66,6 +66,10 @@
         <button class="btn ghost" id="btn-menu" aria-haspopup="true">Compte</button>
       </div>
     </header>
+    <div class="viewer-bar" id="viewer-bar" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+      <p><strong>Espace parent</strong> · Tu consultes les notes de <strong id="viewer-name"></strong>. Lecture seule : rien ne peut être ajouté, modifié ni supprimé.</p>
+    </div>
 
     <nav class="sems" id="sems" aria-label="Semestres">
       <button type="button" class="sem on" data-sem="S1" aria-current="page">S1</button>
@@ -91,7 +95,7 @@
     <section class="band charts" id="charts" hidden>
       <div class="chart-card evo-card">
         <div class="evo-head">
-          <h2>Évolution de ta moyenne</h2>
+          <h2 id="evo-title">Évolution de ta moyenne</h2>
           <select id="evo-subject" aria-label="Moyenne affichée"></select>
         </div>
         <p class="evo-note" id="evo-note"></p>
@@ -121,6 +125,7 @@
         <p class="form-error" id="subject-error" role="alert"></p>
       </form>
       <div class="cards" id="cards"></div>
+      <div class="empty" id="viewer-empty" hidden><p id="viewer-empty-text"></p></div>
       <div class="empty" id="empty" hidden>
         <p><strong>Aucune matière pour l'instant.</strong></p>
         <p>Ajoute ta première matière ci-dessus, puis tes notes avec leur pourcentage (ex. Partiel 40 %, Contrôle continu 30 %…).</p>

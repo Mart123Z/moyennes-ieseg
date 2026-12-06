@@ -2,6 +2,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() { return request.auth != null; }
+
+    // Compte parent autorisé par l'étudiant {uid} (document créé par l'étudiant lui-même)
+    function isParentOf(uid) {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(uid)/viewers/$(request.auth.uid));
+    }
+
     // Une matière valide : nom, crédits, position, liste de notes (50 max)
     function validSubject(d) {
       return d.keys().hasOnly(['name', 'credits', 'position', 'grades'])
@@ -11,11 +18,34 @@ service cloud.firestore {
         && d.grades is list && d.grades.size() <= 50;
     }
 
-    // Chaque étudiant ne peut lire et modifier QUE ses propres matières
+    // Matières et notes : l'étudiant lit et écrit ; un parent autorisé peut SEULEMENT lire
     match /users/{uid}/subjects/{subjectId} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read: if signedIn() && (request.auth.uid == uid || isParentOf(uid));
+      allow delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
                             && validSubject(request.resource.data);
+    }
+
+    // Autorisations parents : créées et retirées par l'étudiant uniquement
+    match /users/{uid}/viewers/{viewerId} {
+      allow read: if signedIn() && (request.auth.uid == uid || request.auth.uid == viewerId);
+      allow create: if signedIn() && request.auth.uid == uid && viewerId != uid
+                    && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt'])
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 80
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 200;
+      allow delete: if signedIn() && (request.auth.uid == uid || request.auth.uid == viewerId);
+    }
+
+    // Fiche d'un compte parent : indique quel étudiant il suit.
+    // Création possible seulement si l'étudiant a déjà autorisé ce parent.
+    match /parents/{parentId} {
+      allow read: if signedIn() && request.auth.uid == parentId;
+      allow create: if signedIn() && request.auth.uid == parentId
+                    && request.resource.data.keys().hasOnly(['studentUid', 'studentName', 'createdAt'])
+                    && request.resource.data.studentUid is string
+                    && request.resource.data.studentName is string && request.resource.data.studentName.size() <= 80
+                    && exists(/databases/$(database)/documents/users/$(request.resource.data.studentUid)/viewers/$(parentId));
+      allow delete: if signedIn() && request.auth.uid == parentId;
     }
 
     // Tout le reste est interdit
