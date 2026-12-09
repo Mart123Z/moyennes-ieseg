@@ -1,4 +1,4 @@
-# Moyennes IESEG
+# Mieseg
 
 Site gratuit pour calculer sa moyenne par matière et sa moyenne générale, avec comptes étudiants, graphique par matière et export PDF.
 

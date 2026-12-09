@@ -1014,7 +1014,7 @@
     $('#dlg').classList.remove('wide');
     if (!res) return;
     const url = location.origin + location.pathname;
-    const text = `Moyennes IESEG – accès parent\nSite : ${url}\nE-mail : ${res.email}\nMot de passe : ${res.pw}`;
+    const text = `Mieseg – accès parent\nSite : ${url}\nE-mail : ${res.email}\nMot de passe : ${res.pw}`;
     await dialog({
       title: 'Compte parent créé', ok: 'Terminé', cancel: false,
       html: `<p>Transmets ces identifiants à ${esc(res.name)} par un moyen privé (SMS, en main propre…). Le parent se connecte avec l'onglet « Connexion ».</p>
@@ -1153,7 +1153,7 @@
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140);
-      doc.text('Document indicatif généré par Moyennes IESEG - seul le relevé officiel de l\'école fait foi.', M, 290);
+      doc.text('Document indicatif généré par Mieseg - seul le relevé officiel de l\'école fait foi.', M, 290);
       doc.text(`${i} / ${pages}`, W - M, 290, { align: 'right' });
     }
     const safe = (state.viewer ? state.viewer.studentName : state.user.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_');
