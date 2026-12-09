@@ -1298,6 +1298,17 @@
     $('#auth-submit').disabled = true;
   } else {
     fb.setPersistence(auth, fb.browserLocalPersistence).catch(() => {});
-    fb.onAuthStateChanged(auth, u => { if (u) showApp(u); else showAuth(); });
+    // Transfert : à la première visite après le transfert, on repart de la page de connexion
+    // (avec le bandeau explicatif) au lieu d'ouvrir un tableau vide. Une seule fois par appareil.
+    const TKEY = 'transfertAdmifreeble';
+    let first = false; try { first = localStorage.getItem(TKEY) !== '1'; } catch { /* ignoré */ }
+    const start = () => fb.onAuthStateChanged(auth, u => { if (u) showApp(u); else showAuth(); });
+    if (first) {
+      showAuth();
+      fb.signOut(auth).catch(() => {}).finally(() => {
+        try { localStorage.setItem(TKEY, '1'); } catch { /* ignoré */ }
+        start();
+      });
+    } else start();
   }
 }
