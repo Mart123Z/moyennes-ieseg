@@ -1,7 +1,8 @@
-// Moyennes IESEG — interface
+// Mieseg — interface
 'use strict';
 {
   const $ = s => document.querySelector(s);
+  if (window.Chart) Chart.defaults.font.family = '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
   const PALETTE = ['#16324f', '#e4572e', '#3a86b4', '#f2a541', '#2a9d8f', '#8e5ea2', '#c44569', '#6c8a3a', '#5c6b7a', '#d17a22'];
   const REST = '#d5dde5';
   const isDark = () => document.documentElement.dataset.theme === 'dark' || (matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light');
@@ -1143,7 +1144,7 @@
     $('#dlg').classList.remove('wide');
     if (!res) return;
     const url = location.origin + location.pathname;
-    const text = `Moyennes IESEG – accès parent\nSite : ${url}\nE-mail : ${res.email}\nMot de passe : ${res.pw}`;
+    const text = `Mieseg – accès parent\nSite : ${url}\nE-mail : ${res.email}\nMot de passe : ${res.pw}`;
     await dialog({
       title: 'Compte parent créé', ok: 'Terminé', cancel: false,
       html: `<p>Transmets ces identifiants à ${esc(res.name)} par un moyen privé (SMS, en main propre…). Le parent se connecte avec l'onglet « Connexion ».</p>
@@ -1282,7 +1283,7 @@
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140);
-      doc.text('Document indicatif généré par Moyennes IESEG - seul le relevé officiel de l\'école fait foi.', M, 290);
+      doc.text('Document indicatif généré par Mieseg - seul le relevé officiel de l\'école fait foi.', M, 290);
       doc.text(`${i} / ${pages}`, W - M, 290, { align: 'right' });
     }
     const safe = (state.viewer ? state.viewer.studentName : state.user.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_');

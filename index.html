@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#16324f">
-  <title>Moyennes IESEG</title>
+  <title>Mieseg</title>
+  <meta name="apple-mobile-web-app-title" content="Mieseg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="styles.css?v=3">
   <!-- Logo : blanc sur bleu par défaut (écran d'accueil iPhone) ; l'onglet du navigateur passe en version sombre si le système est en mode sombre -->
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=1">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1" media="(prefers-color-scheme: light)">
@@ -29,7 +30,8 @@
       </svg>
     </section>
     <section class="auth-panel">
-      <h1>Moyennes IESEG</h1>
+      <img class="g-logo" src="icons/icon.svg?v=1" alt="" width="56" height="56">
+      <h1 class="app-name">Mieseg</h1>
       <p class="lead">Entre tes notes et leur pourcentage, on calcule ta moyenne par matière et ta moyenne générale. Ton compte te suit sur téléphone comme sur ordinateur.</p>
       <div class="transfer" role="note">
         <img src="icons/admifreeble.svg" alt="" width="32" height="32">
@@ -71,7 +73,7 @@
       <button type="button" class="icon-btn" id="legacy-close" aria-label="Fermer l'information">✕</button>
     </div>
     <header class="top">
-      <div class="brand"><span class="logo">20</span><span>Moyennes IESEG</span></div>
+      <div class="brand"><img class="brand-logo" src="icons/icon.svg?v=1" alt="" width="28" height="28"><span>Mieseg</span></div>
       <div class="top-actions">
         <span class="hello" id="hello"></span>
         <button class="btn ghost" id="btn-pdf">Exporter en PDF</button>
@@ -182,6 +184,6 @@
   <script src="vendor/firebase.js"></script>
   <script src="firebase-config.js?v=2"></script>
   <script src="templates.js?v=2"></script>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

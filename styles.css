@@ -2,33 +2,39 @@
 VOICE: un relevé de notes clair et rassurant, outil de travail d'étudiant.
 IDEA: le bulletin — chaque matière est une fiche, chaque note un anneau.
 PICTURE: les anneaux (donuts) de chaque matière et la grande moyenne générale.
-COLOUR and TYPE: bleu encre profond dominant, bleu glacier en support, corail en accent ; Sora pour titres et chiffres, Inter pour le texte.
+COLOUR and TYPE: bleu encre profond dominant, bleu glacier en support, corail en accent ; typographie commune à la famille Admifreeble : Spectral pour titres et chiffres, IBM Plex Sans pour le texte, IBM Plex Mono pour les étiquettes.
 LAYOUT: bandeau résumé plein largeur, puis grille de fiches matières ; une colonne sur téléphone.
 */
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0e1822);
-  --panel:light-dark(#f3f6f9,#152330);
-  --card:light-dark(#ffffff,#172634);
-  --ink:light-dark(#0f1d2b,#e8eef4);
-  --muted:light-dark(#506173,#9fb1c2);
-  --line:light-dark(#dbe3ea,#26394b);
+  /* Neutres communs à Admifreeble, Scrollib et SAiM */
+  --bg:light-dark(#F5F6F8,#11151B);
+  --panel:light-dark(#EBEEF2,#222833);
+  --card:light-dark(#FFFFFF,#1A2029);
+  --ink:light-dark(#17202B,#E6EAF0);
+  --muted:light-dark(#586374,#9BA6B4);
+  --line:light-dark(#DDE2E9,#2D3541);
+  --f-display:"Spectral",Georgia,"Times New Roman",serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
   --deep:#16324f;
   --deep-ink:#ffffff;
   --ice:light-dark(#cfe6f2,#24445f);
   --accent:#e4572e;
-  --ok:light-dark(#1f7a4d,#5fd39a);
-  --bad:light-dark(#b42318,#ff8a7a);
-  --radius:14px;
+  --ok:light-dark(#23704A,#62C690);
+  --bad:light-dark(#B3261E,#F28B82);
+  --radius:12px;
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
-h1,h2,h3,.gpa,.avg,.brand{font-family:Sora,Inter,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);overflow-x:clip}
+h1,h2,h3,.gpa,.avg,.brand{font-family:var(--f-display)}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
-h2{font-size:20px;margin:0 0 12px}
-h3{font-size:19px;margin:0}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:20px;margin:0}
+.gpa,.avg{font-variant-numeric:lining-nums tabular-nums}
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
 input{font-size:16px}
@@ -55,8 +61,8 @@ input{font-size:16px}
 .rings{width:min(420px,80%);height:auto}
 .rings circle{fill:none;stroke-width:38}
 .r-bg{stroke:#25496f}.r1{stroke:#cfe6f2}.r2{stroke:var(--accent)}.r3{stroke:#7fb7d6}
-.rings .big{font:800 72px Sora,sans-serif;fill:#fff;text-anchor:middle}
-.rings .small{font:600 22px Inter,sans-serif;fill:#cfe6f2;text-anchor:middle}
+.rings .big{font:700 72px var(--f-display);fill:#fff;text-anchor:middle}
+.rings .small{font:500 22px var(--f-mono);fill:#cfe6f2;text-anchor:middle}
 .auth-panel{padding:clamp(28px,6vw,80px);display:flex;flex-direction:column;justify-content:center;max-width:560px}
 .lead{color:var(--muted);margin:0 0 28px}
 .tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:999px;margin-bottom:20px}
@@ -66,8 +72,11 @@ input{font-size:16px}
 
 /* ---------- Application ---------- */
 .top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--deep);color:#fff}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
-.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--accent);font-size:14px;font-weight:800}
+/* Nom de l’application : même traitement dans Admifreeble, Mieseg, SAiM et Scrollib */
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:24px;letter-spacing:-.01em;line-height:1.15}
+.brand-logo{width:28px;height:28px;flex:none;border-radius:7px;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.g-logo{display:block;width:56px;height:56px;border-radius:13px;margin:0 0 16px}
+.auth-panel h1.app-name{font-size:40px;line-height:1.1;margin:0 0 12px}
 .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .top .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
 .top .btn.ghost:hover{background:rgba(255,255,255,.1)}
@@ -75,9 +84,9 @@ input{font-size:16px}
 
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
 .summary{max-width:none;background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-top:clamp(16px,3vw,40px)}
-.eyebrow{margin:0;color:#cfe6f2;font-weight:600}
-.gpa{font-size:clamp(64px,11vw,112px);font-weight:800;line-height:1;margin:6px 0 10px;letter-spacing:-.02em}
-.gpa small{font-size:.28em;font-weight:600;color:#cfe6f2;margin-left:6px;letter-spacing:0}
+.eyebrow{margin:0;color:#cfe6f2;font-family:var(--f-mono);font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.gpa{font-size:clamp(64px,11vw,112px);font-weight:700;line-height:1;margin:6px 0 10px;letter-spacing:-.02em}
+.gpa small{font-family:var(--f-body);font-size:.28em;font-weight:500;color:#cfe6f2;margin-left:6px;letter-spacing:0}
 .sum-meta{margin:0 0 16px;color:#cfe6f2}
 .target{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe6f2;flex-wrap:wrap}
 .target input{width:76px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;padding:0 10px}
@@ -103,7 +112,7 @@ input{font-size:16px}
 .donut{position:relative;width:170px;height:170px}
 .donut canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 .donut .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
-.avg{font-size:30px;font-weight:800;line-height:1}
+.avg{font-size:30px;font-weight:700;line-height:1}
 .avg.low{color:var(--bad)}
 .ctr small{color:var(--muted);font-size:13px}
 .facts{display:grid;gap:8px;font-size:14px}
@@ -253,7 +262,7 @@ input[type=file]{font-size:14px;padding:8px 0}
 /* Onglets de semestre */
 .sems{display:flex;gap:6px;padding:10px max(5vw,16px) 0;background:var(--deep);overflow-x:auto;scrollbar-width:none}
 .sems::-webkit-scrollbar{display:none}
-.sem{flex:none;min-width:64px;height:44px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:rgba(255,255,255,.08);color:#cfe6f2;font:700 16px Sora,Inter,sans-serif;cursor:pointer}
+.sem{flex:none;min-width:64px;height:44px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:rgba(255,255,255,.08);color:#cfe6f2;font:600 16px var(--f-body);cursor:pointer}
 .sem.on{background:#cfe6f2;color:#16324f}
 .sem[aria-disabled=true]{opacity:.4;cursor:not-allowed}
 .sems + .summary{border-top:3px solid #cfe6f2}
@@ -279,7 +288,7 @@ input[type=file]{font-size:14px;padding:8px 0}
 .notice{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--ice);color:var(--ink);font-size:14px;line-height:1.45;border-bottom:1px solid var(--line)}
 .notice[hidden]{display:none}
 .notice p{margin:0;flex:1}
-.notice-i{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font:700 14px/1 Georgia,serif;font-style:italic}
+.notice-i{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font:500 14px/1 var(--f-display);font-style:italic}
 .notice .icon-btn{flex:none;width:36px;height:36px}
 
 /* Espace parent (lecture seule) */

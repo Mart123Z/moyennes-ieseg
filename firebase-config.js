@@ -1,5 +1,5 @@
 // Configuration Firebase.
-// Depuis le transfert, Moyennes IESEG utilise le projet « admifreeble » : les mêmes comptes
+// Depuis le transfert, Mieseg (ex-Moyennes IESEG) utilise le projet « admifreeble » : les mêmes comptes
 // qu'Admifreeble, Scrollib et SAiM. Ces valeurs ne sont pas secrètes : la sécurité repose
 // sur les règles Firestore (firestore.rules).
 window.FIREBASE_CONFIG = {
