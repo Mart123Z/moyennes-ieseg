@@ -7,7 +7,7 @@
   <title>Moyennes IESEG</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <!-- Logo : blanc sur bleu par défaut (écran d'accueil iPhone) ; l'onglet du navigateur passe en version sombre si le système est en mode sombre -->
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=1">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1" media="(prefers-color-scheme: light)">
@@ -36,22 +36,15 @@
         <div>
           <p><strong>Le site a été transféré : connecte-toi maintenant avec ton compte Admifreeble</strong> (même nom d'utilisateur et même mot de passe que sur Admifreeble).</p>
           <p>Pour retrouver tes notes, connecte-toi d'abord avec ton compte Admifreeble, puis entre l'e-mail et le mot de passe de ton ancien compte. Toutes tes notes et ton graphique sont conservés.</p>
-          <p class="transfer-s">Pas encore de compte Admifreeble ? Crée-le avec l'onglet « Créer un compte ». Parents : l'étudiant doit recréer votre accès.</p>
+          <p class="transfer-s">Pas encore de compte ? Crée-le sur <a href="https://mart123z.github.io/admifreeble/" target="_blank" rel="noopener">Admifreeble</a>, puis reviens ici. Parents : l'étudiant doit recréer votre accès.</p>
         </div>
       </div>
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tab-login" aria-selected="true">Connexion</button>
-        <button role="tab" id="tab-register" aria-selected="false">Créer un compte</button>
-      </div>
       <form id="auth-form" novalidate>
-        <label class="field"><span id="user-label">Nom d'utilisateur Admifreeble</span>
+        <label class="field"><span id="user-label">Nom d'utilisateur Admifreeble (ou e-mail parent)</span>
           <input id="f-email" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false">
         </label>
         <label class="field">Mot de passe
           <input id="f-pass" name="password" type="password" autocomplete="current-password" required minlength="6">
-        </label>
-        <label class="field" id="name-field" hidden>Confirme le mot de passe
-          <input id="f-confirm" name="confirm" type="password" autocomplete="new-password">
         </label>
         <p class="form-error" id="auth-error" role="alert"></p>
         <button class="btn primary wide" id="auth-submit" type="submit">Se connecter</button>
@@ -187,8 +180,8 @@
   <script src="vendor/jspdf.umd.min.js"></script>
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/firebase.js"></script>
-  <script src="firebase-config.js"></script>
-  <script src="templates.js"></script>
-  <script src="app.js"></script>
+  <script src="firebase-config.js?v=2"></script>
+  <script src="templates.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

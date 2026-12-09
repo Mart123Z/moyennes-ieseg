@@ -181,15 +181,9 @@
     dialog({ title, html: `<p>${esc(text)}</p>`, ok, danger: true });
 
   // ---------- Authentification ----------
+  // Connexion uniquement : les comptes se créent sur Admifreeble (comme pour Scrollib et SAiM)
   function setMode(mode) {
-    state.mode = mode;
-    const reg = mode === 'register';
-    $('#tab-login').setAttribute('aria-selected', String(!reg));
-    $('#tab-register').setAttribute('aria-selected', String(reg));
-    $('#name-field').hidden = !reg;
-    $('#user-label').textContent = reg ? "Choisis un nom d'utilisateur (ton compte Admifreeble)" : "Nom d'utilisateur Admifreeble (ou e-mail parent)";
-    $('#f-pass').autocomplete = reg ? 'new-password' : 'current-password';
-    $('#auth-submit').textContent = reg ? 'Créer mon compte' : 'Se connecter';
+    state.mode = 'login';
     $('#auth-error').textContent = '';
   }
   function showAuth() {
@@ -240,8 +234,6 @@
   // Le parent voit les nouvelles notes quand il revient sur l'onglet
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.viewer && state.user) loadSubjects(); });
 
-  $('#tab-login').addEventListener('click', () => setMode('login'));
-  $('#tab-register').addEventListener('click', () => setMode('register'));
   $('#auth-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!configured) return;
@@ -249,14 +241,7 @@
     $('#auth-error').textContent = '';
     try {
       const id = $('#f-email').value.trim(), pass = $('#f-pass').value;
-      if (state.mode === 'register') {
-        // Même règles qu'Admifreeble : le compte créé ici sert aussi sur Admifreeble, Scrollib et SAiM
-        const name = id.toLowerCase();
-        if (!/^[a-z0-9._-]{3,24}$/.test(name)) throw new Error("Nom d'utilisateur : 3 à 24 caractères, lettres sans accent, chiffres, point, tiret ou _.");
-        if (pass.length < 6) throw new Error('Le mot de passe doit faire au moins 6 caractères.');
-        if (pass !== $('#f-confirm').value) throw new Error('Les deux mots de passe ne sont pas identiques.');
-        await run(() => fb.createUserWithEmailAndPassword(auth, name + '@' + ADMI_DOMAIN, pass));
-      } else {
+      {
         if (!id) throw new Error("Indique ton nom d'utilisateur Admifreeble.");
         try { await fb.signInWithEmailAndPassword(auth, loginEmail(id), pass); }
         catch (err) {
@@ -266,7 +251,7 @@
           throw friendly(err);
         }
       }
-      $('#f-pass').value = ''; $('#f-confirm').value = '';
+      $('#f-pass').value = '';
     } catch (err) { $('#auth-error').textContent = err.message; }
     finally { btn.disabled = false; }
   });
