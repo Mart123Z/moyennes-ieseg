@@ -7,8 +7,8 @@
   <title>Mieseg</title>
   <meta name="apple-mobile-web-app-title" content="Mieseg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css?v=4">
   <!-- Logo : blanc sur bleu par défaut (écran d'accueil iPhone) ; l'onglet du navigateur passe en version sombre si le système est en mode sombre -->
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=1">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1" media="(prefers-color-scheme: light)">
@@ -30,7 +30,7 @@
       </svg>
     </section>
     <section class="auth-panel">
-      <img class="g-logo" src="icons/icon.svg?v=1" alt="" width="56" height="56">
+      <svg class="g-logo" viewBox="8 8 84 84" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.6 82C25.4 62 28.1 40 33.7 35C37.4 31 41.2 34 41.2 42C41.2 52 41.2 62 44 67C45.8 71 49.5 70 50.5 64C51.4 54 53.3 42 57 39C60.7 36 62.6 40 62.6 48C62.6 58 63.5 66 66.3 69C69.1 72 71.4 69 71.9 63C72.8 50 74.2 33 76 22"/><path d="M67.9 29.4L76.0 22L81.3 31.7"/></g></svg>
       <h1 class="app-name">Mieseg</h1>
       <p class="lead">Entre tes notes et leur pourcentage, on calcule ta moyenne par matière et ta moyenne générale. Ton compte te suit sur téléphone comme sur ordinateur.</p>
       <div class="transfer" role="note">
@@ -73,7 +73,7 @@
       <button type="button" class="icon-btn" id="legacy-close" aria-label="Fermer l'information">✕</button>
     </div>
     <header class="top">
-      <div class="brand"><img class="brand-logo" src="icons/icon.svg?v=1" alt="" width="28" height="28"><span>Mieseg</span></div>
+      <div class="brand"><svg class="brand-logo" viewBox="8 8 84 84" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.6 82C25.4 62 28.1 40 33.7 35C37.4 31 41.2 34 41.2 42C41.2 52 41.2 62 44 67C45.8 71 49.5 70 50.5 64C51.4 54 53.3 42 57 39C60.7 36 62.6 40 62.6 48C62.6 58 63.5 66 66.3 69C69.1 72 71.4 69 71.9 63C72.8 50 74.2 33 76 22"/><path d="M67.9 29.4L76.0 22L81.3 31.7"/></g></svg><span>Mieseg</span></div>
       <div class="top-actions">
         <span class="hello" id="hello"></span>
         <button class="btn ghost" id="btn-pdf">Exporter en PDF</button>
@@ -184,6 +184,6 @@
   <script src="vendor/firebase.js"></script>
   <script src="firebase-config.js?v=2"></script>
   <script src="templates.js?v=2"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

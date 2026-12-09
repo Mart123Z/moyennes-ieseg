@@ -2,7 +2,6 @@
 'use strict';
 {
   const $ = s => document.querySelector(s);
-  if (window.Chart) Chart.defaults.font.family = '"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
   const PALETTE = ['#16324f', '#e4572e', '#3a86b4', '#f2a541', '#2a9d8f', '#8e5ea2', '#c44569', '#6c8a3a', '#5c6b7a', '#d17a22'];
   const REST = '#d5dde5';
   const isDark = () => document.documentElement.dataset.theme === 'dark' || (matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light');
