@@ -301,3 +301,14 @@ body.viewer .add-subject,body.viewer #empty,body.viewer [data-tuto]{display:none
 .p-pass{display:flex;gap:8px}
 .p-pass input{flex:1}
 .creds{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;user-select:all}
+
+/* Transfert vers les comptes Admifreeble */
+.transfer{display:flex;gap:12px;align-items:flex-start;margin:-8px 0 24px;padding:14px 16px;border-radius:12px;background:light-dark(#fbeaec,#3a1d22);border:1px solid light-dark(#efc2c8,#6b2d36);font-size:14px;line-height:1.45}
+.transfer img{flex:none;border-radius:8px}
+.transfer p{margin:0 0 6px}
+.transfer p:last-child{margin:0}
+.transfer .transfer-s{color:var(--muted);font-size:13px}
+.notice.legacy{background:light-dark(#fbeaec,#3a1d22)}
+.notice.legacy img{flex:none;border-radius:6px}
+.notice.legacy .btn{flex:none}
+@media (max-width:600px){.notice.legacy{flex-wrap:wrap}.notice.legacy p{flex-basis:calc(100% - 84px)}}

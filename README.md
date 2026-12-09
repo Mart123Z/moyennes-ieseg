@@ -7,6 +7,17 @@ Site gratuit pour calculer sa moyenne par matière et sa moyenne générale, ave
 
 Tout se fait dans le navigateur. Rien n'est installé ni ne tourne sur ton ordinateur.
 
+## Transfert vers les comptes Admifreeble (décembre 2026)
+
+Le site utilise maintenant le projet Firebase **admifreeble** : on se connecte avec son nom d'utilisateur et son mot de passe Admifreeble (les mêmes comptes que Scrollib et SAiM).
+
+- Les données du site sont rangées à part : `mieseg/{uid}/subjects`, `mieseg/{uid}/viewers` et `miesegParents/{uid}`. Admifreeble, Scrollib et SAiM n'y touchent pas.
+- **Récupérer ses anciennes notes** : une fois connecté avec son compte Admifreeble, l'élève clique sur « Récupérer mes notes » (bandeau ou menu Compte) et entre l'e-mail et le mot de passe de son ancien compte. Le site se connecte à l'ancien projet `moyennes-ieseg` en lecture seule, copie les matières à l'identique (notes, pourcentages, dates, donc le graphique), puis se déconnecte. Refaire le transfert ne crée pas de doublons.
+- **Ne supprime pas l'ancien projet Firebase `moyennes-ieseg`** : il est nécessaire pour que les élèves récupèrent leurs notes. Ses règles d'origine sont gardées dans `firestore-ancien-projet.rules`.
+- Les comptes parents de l'ancien site ne peuvent pas être déplacés : l'élève les recrée depuis **Compte → Comptes parents**.
+- « Supprimer mes données » efface les notes et les accès parents, mais jamais le compte Admifreeble.
+- **Règles** : `firestore.rules` contient le jeu complet du projet admifreeble (Admifreeble + Scrollib + SAiM + ce site). À coller dans Firebase → projet admifreeble → Firestore Database → Règles → Publier.
+
 ## 1. Firebase (comptes + base de données)
 
 1. Ouvre https://console.firebase.google.com, puis clique sur **Créer un projet** (Analytics peut être désactivé).

@@ -31,19 +31,27 @@
     <section class="auth-panel">
       <h1>Moyennes IESEG</h1>
       <p class="lead">Entre tes notes et leur pourcentage, on calcule ta moyenne par matière et ta moyenne générale. Ton compte te suit sur téléphone comme sur ordinateur.</p>
+      <div class="transfer" role="note">
+        <img src="icons/admifreeble.svg" alt="" width="32" height="32">
+        <div>
+          <p><strong>Le site a été transféré : connecte-toi maintenant avec ton compte Admifreeble</strong> (même nom d'utilisateur et même mot de passe que sur Admifreeble).</p>
+          <p>Pour retrouver tes notes, connecte-toi d'abord avec ton compte Admifreeble, puis entre l'e-mail et le mot de passe de ton ancien compte. Toutes tes notes et ton graphique sont conservés.</p>
+          <p class="transfer-s">Pas encore de compte Admifreeble ? Crée-le avec l'onglet « Créer un compte ». Parents : l'étudiant doit recréer votre accès.</p>
+        </div>
+      </div>
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-login" aria-selected="true">Connexion</button>
         <button role="tab" id="tab-register" aria-selected="false">Créer un compte</button>
       </div>
       <form id="auth-form" novalidate>
-        <label class="field" id="name-field" hidden>Prénom
-          <input id="f-name" name="name" autocomplete="given-name" maxlength="80">
-        </label>
-        <label class="field">Adresse e-mail
-          <input id="f-email" name="email" type="email" autocomplete="email" required inputmode="email">
+        <label class="field"><span id="user-label">Nom d'utilisateur Admifreeble</span>
+          <input id="f-email" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false">
         </label>
         <label class="field">Mot de passe
-          <input id="f-pass" name="password" type="password" autocomplete="current-password" required minlength="8">
+          <input id="f-pass" name="password" type="password" autocomplete="current-password" required minlength="6">
+        </label>
+        <label class="field" id="name-field" hidden>Confirme le mot de passe
+          <input id="f-confirm" name="confirm" type="password" autocomplete="new-password">
         </label>
         <p class="form-error" id="auth-error" role="alert"></p>
         <button class="btn primary wide" id="auth-submit" type="submit">Se connecter</button>
@@ -62,6 +70,12 @@
       <span class="notice-i" aria-hidden="true">i</span>
       <p><strong>Crédits ECTS mis à jour.</strong> Les crédits de chaque matière ont été changés en fonction des informations du site Aurion de l'IÉSEG (« Mes cours » 2026-2027). Ta moyenne générale en tient compte automatiquement.</p>
       <button type="button" class="icon-btn" id="ects-notice-close" aria-label="Fermer l'information">✕</button>
+    </div>
+    <div class="notice legacy" id="legacy-notice" role="note" hidden>
+      <img src="icons/admifreeble.svg" alt="" width="24" height="24">
+      <p><strong>Tu avais un compte avant le transfert ?</strong> Récupère tes matières, tes notes et ton graphique en entrant l'e-mail et le mot de passe de ton ancien compte.</p>
+      <button type="button" class="btn primary small-btn" id="legacy-open">Récupérer mes notes</button>
+      <button type="button" class="icon-btn" id="legacy-close" aria-label="Fermer l'information">✕</button>
     </div>
     <header class="top">
       <div class="brand"><span class="logo">20</span><span>Moyennes IESEG</span></div>

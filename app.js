@@ -37,12 +37,20 @@
       fb.connectFirestoreEmulator(db, '127.0.0.1', 8080);
     }
   }
-  const BAD_LOGIN = 'E-mail ou mot de passe incorrect.';
+  // Comptes Admifreeble : nom d'utilisateur → adresse fictive (aucun e-mail n'est jamais envoyé).
+  // Les comptes parents, eux, gardent une vraie adresse e-mail.
+  const ADMI_DOMAIN = 'fiches-ieseg.example.com';
+  const isAdmiMail = m => String(m || '').toLowerCase().endsWith('@' + ADMI_DOMAIN);
+  const loginEmail = v => { v = String(v || '').trim(); return v.includes('@') ? v : v.toLowerCase() + '@' + ADMI_DOMAIN; };
+  // Toutes les données de ce site vivent dans des collections à part du projet Admifreeble :
+  // mieseg/{uid} (+ subjects, viewers) et miesegParents/{uid}. Admifreeble, Scrollib et SAiM n'y touchent pas.
+  const ROOT = 'mieseg', PARENTS = 'miesegParents';
+  const BAD_LOGIN = "Nom d'utilisateur (ou e-mail) ou mot de passe incorrect.";
   const ERR = {
-    'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse.',
-    'auth/invalid-email': 'Adresse e-mail invalide.',
-    'auth/missing-email': 'Indique ton adresse e-mail.',
-    'auth/weak-password': 'Le mot de passe doit faire au moins 8 caractères.',
+    'auth/email-already-in-use': "Ce nom d'utilisateur est déjà pris.",
+    'auth/invalid-email': "Nom d'utilisateur ou adresse e-mail invalide.",
+    'auth/missing-email': "Indique ton nom d'utilisateur.",
+    'auth/weak-password': 'Le mot de passe doit faire au moins 6 caractères.',
     'auth/missing-password': 'Indique ton mot de passe.',
     'auth/invalid-credential': BAD_LOGIN, 'auth/wrong-password': BAD_LOGIN, 'auth/user-not-found': BAD_LOGIN,
     'auth/too-many-requests': 'Trop de tentatives. Réessaie dans quelques minutes.',
@@ -73,8 +81,8 @@
   }
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const dataUid = () => state.viewer ? state.viewer.studentUid : state.user.uid;
-  const subjCol = () => fb.collection(db, 'users', dataUid(), 'subjects');
-  const subjRef = id => fb.doc(db, 'users', dataUid(), 'subjects', id);
+  const subjCol = () => fb.collection(db, ROOT, dataUid(), 'subjects');
+  const subjRef = id => fb.doc(db, ROOT, dataUid(), 'subjects', id);
   const store = {
     list: () => run(async () => {
       const snap = await fb.getDocs(fb.query(subjCol(), fb.orderBy('position')));
@@ -179,6 +187,7 @@
     $('#tab-login').setAttribute('aria-selected', String(!reg));
     $('#tab-register').setAttribute('aria-selected', String(reg));
     $('#name-field').hidden = !reg;
+    $('#user-label').textContent = reg ? "Choisis un nom d'utilisateur (ton compte Admifreeble)" : "Nom d'utilisateur Admifreeble (ou e-mail parent)";
     $('#f-pass').autocomplete = reg ? 'new-password' : 'current-password';
     $('#auth-submit').textContent = reg ? 'Créer mon compte' : 'Se connecter';
     $('#auth-error').textContent = '';
@@ -190,13 +199,14 @@
     $('#app').hidden = true; $('#auth').hidden = false;
   }
   async function showApp(u) {
-    state.user = { uid: u.uid, email: u.email, name: u.displayName || state.pendingName || u.email.split('@')[0] };
+    state.user = { uid: u.uid, email: u.email, name: u.displayName || u.email.split('@')[0] };
     $('#auth').hidden = true; $('#app').hidden = false;
+    $('#legacy-notice').hidden = true;
     $('#hello').textContent = `Bonjour ${state.user.name}`;
     state.subjects = [];
     state.viewer = null;
     try {
-      const snap = await fb.getDoc(fb.doc(db, 'parents', u.uid));
+      const snap = await fb.getDoc(fb.doc(db, PARENTS, u.uid));
       if (snap.exists()) state.viewer = { studentUid: snap.data().studentUid, studentName: snap.data().studentName || "l'étudiant" };
     } catch { /* règles non mises à jour ou pas un compte parent : compte étudiant */ }
     document.body.classList.toggle('viewer', !!state.viewer);
@@ -208,6 +218,7 @@
     render();
     if (!await loadSubjects()) return;
     if (state.viewer) return; // un parent ne modifie jamais les données
+    showLegacyNotice();
     try {
       const n = await syncEcts();
       if (n) { render(); toast(`Crédits ECTS mis à jour pour ${n} matière${n > 1 ? 's' : ''} (Aurion)`); }
@@ -237,32 +248,163 @@
     const btn = $('#auth-submit'); btn.disabled = true;
     $('#auth-error').textContent = '';
     try {
-      const email = $('#f-email').value.trim(), pass = $('#f-pass').value;
+      const id = $('#f-email').value.trim(), pass = $('#f-pass').value;
       if (state.mode === 'register') {
-        const name = $('#f-name').value.trim().slice(0, 80);
-        if (!name) throw new Error('Indique ton prénom.');
-        if (pass.length < 8) throw new Error('Le mot de passe doit faire au moins 8 caractères.');
-        state.pendingName = name;
-        const cred = await run(() => fb.createUserWithEmailAndPassword(auth, email, pass));
-        await run(() => fb.updateProfile(cred.user, { displayName: name }));
-        if (state.user) { state.user.name = name; $('#hello').textContent = `Bonjour ${name}`; }
+        // Même règles qu'Admifreeble : le compte créé ici sert aussi sur Admifreeble, Scrollib et SAiM
+        const name = id.toLowerCase();
+        if (!/^[a-z0-9._-]{3,24}$/.test(name)) throw new Error("Nom d'utilisateur : 3 à 24 caractères, lettres sans accent, chiffres, point, tiret ou _.");
+        if (pass.length < 6) throw new Error('Le mot de passe doit faire au moins 6 caractères.');
+        if (pass !== $('#f-confirm').value) throw new Error('Les deux mots de passe ne sont pas identiques.');
+        await run(() => fb.createUserWithEmailAndPassword(auth, name + '@' + ADMI_DOMAIN, pass));
       } else {
-        await run(() => fb.signInWithEmailAndPassword(auth, email, pass));
+        if (!id) throw new Error("Indique ton nom d'utilisateur Admifreeble.");
+        try { await fb.signInWithEmailAndPassword(auth, loginEmail(id), pass); }
+        catch (err) {
+          // Identifiants refusés : si c'est un compte de l'ancien site, on explique quoi faire
+          const hint = id.includes('@') && /invalid-credential|wrong-password|user-not-found/.test(err.code || '') ? await legacyLoginHint(id, pass) : null;
+          if (hint) throw new Error(hint);
+          throw friendly(err);
+        }
       }
-      $('#f-pass').value = '';
+      $('#f-pass').value = ''; $('#f-confirm').value = '';
     } catch (err) { $('#auth-error').textContent = err.message; }
     finally { btn.disabled = false; }
   });
   $('#forgot').addEventListener('click', async () => {
     if (!configured) return;
+    const v = $('#f-email').value.trim();
     const ok = await dialog({
       title: 'Mot de passe oublié',
-      html: `<p>Tu vas recevoir un e-mail pour choisir un nouveau mot de passe.</p>
-             <label class="field">Adresse e-mail<input id="d-mail" type="email" autocomplete="email" value="${esc($('#f-email').value)}"></label>`,
-      ok: 'Envoyer',
-      read: async () => { await run(() => fb.sendPasswordResetEmail(auth, $('#d-mail').value.trim())); return true; }
+      html: `<p><strong>Compte Admifreeble (étudiant)</strong> : il n'a pas d'adresse e-mail, donc pas de lien de réinitialisation. Demande un nouveau mot de passe à l'administrateur d'Admifreeble.</p>
+             <p><strong>Compte parent</strong> : entre ton adresse e-mail, tu vas recevoir un lien pour choisir un nouveau mot de passe.</p>
+             <label class="field">Adresse e-mail du parent<input id="d-mail" type="email" autocomplete="email" value="${esc(v.includes('@') ? v : '')}"></label>`,
+      ok: 'Envoyer le lien',
+      read: async () => {
+        const m = $('#d-mail').value.trim();
+        if (!m.includes('@') || isAdmiMail(m)) throw new Error('Entre une adresse e-mail de parent.');
+        await run(() => fb.sendPasswordResetEmail(auth, m)); return true;
+      }
     });
     if (ok) toast('E-mail envoyé (pense à vérifier tes spams).');
+  });
+
+  // ---------- Transfert depuis l'ancien site (projet Firebase « moyennes-ieseg ») ----------
+  // L'ancien projet n'est JAMAIS modifié : on s'y connecte dans une application Firebase
+  // séparée et en mémoire, on lit les notes, puis on se déconnecte.
+  const LEGACY = window.LEGACY_FIREBASE_CONFIG;
+  async function withLegacy(email, pass, fn) {
+    if (!LEGACY) throw new Error("L'ancien site n'est plus configuré.");
+    const app = fb.initializeApp(LEGACY, 'ancien-' + Date.now());
+    const la = fb.getAuth(app); la.languageCode = 'fr';
+    const ldb = fb.getFirestore(app);
+    if (window.FIREBASE_EMULATOR) {
+      fb.connectAuthEmulator(la, 'http://127.0.0.1:9099', { disableWarnings: true });
+      fb.connectFirestoreEmulator(ldb, '127.0.0.1', 8080);
+    }
+    try {
+      await fb.setPersistence(la, fb.inMemoryPersistence);
+      const cred = await fb.signInWithEmailAndPassword(la, email, pass);
+      return await fn(cred.user, ldb);
+    } finally {
+      try { await fb.signOut(la); } catch { /* ignoré */ }
+      try { await fb.deleteApp(app); } catch { /* ignoré */ }
+    }
+  }
+  // Après un échec de connexion avec une adresse e-mail : est-ce un compte de l'ancien site ?
+  async function legacyLoginHint(email, pass) {
+    try {
+      return await withLegacy(email, pass, async (u, ldb) => {
+        let parent = false;
+        try { parent = (await fb.getDoc(fb.doc(ldb, 'parents', u.uid))).exists(); } catch { /* ignoré */ }
+        return parent
+          ? "Ce compte parent vient de l'ancien site. Depuis le transfert, l'étudiant doit recréer ton accès (Compte → Comptes parents), puis te transmettre tes nouveaux identifiants."
+          : "Ce sont les identifiants de ton ancien compte. Connecte-toi d'abord avec ton compte Admifreeble (nom d'utilisateur), puis clique sur « Récupérer mes anciennes notes » et entre ces identifiants : tes notes seront transférées.";
+      });
+    } catch { return null; }
+  }
+  const metaRef = () => fb.doc(db, ROOT, state.user.uid);
+  async function importLegacy(email, pass) {
+    return withLegacy(email, pass, async (u, ldb) => {
+      let parent = false;
+      try { parent = (await fb.getDoc(fb.doc(ldb, 'parents', u.uid))).exists(); } catch { /* ignoré */ }
+      if (parent) throw new Error("C'est un compte parent : il n'a pas de notes à récupérer. Entre les identifiants de l'ancien compte étudiant.");
+      const snap = await fb.getDocs(fb.collection(ldb, 'users', u.uid, 'subjects'));
+      let nParents = 0;
+      try { nParents = (await fb.getDocs(fb.collection(ldb, 'users', u.uid, 'viewers'))).size; } catch { /* ignoré */ }
+      const old = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.position || 0) - (b.position || 0));
+      if (!old.length) throw new Error("Aucune matière n'a été trouvée sur cet ancien compte.");
+      // Copie à l'identique (mêmes identifiants de matière) : refaire le transfert met à jour sans créer de doublons.
+      const have = new Map(state.subjects.map(s => [s.id, s]));
+      let pos = state.subjects.reduce((m, s) => Math.max(m, s.position || 0), 0);
+      const items = old.map(x => ({
+        id: x.id,
+        data: {
+          name: String(x.name || 'Matière').slice(0, 100),
+          credits: Number.isFinite(x.credits) ? Math.min(60, Math.max(0, x.credits)) : 0,
+          position: have.has(x.id) ? have.get(x.id).position : ++pos,
+          grades: Array.isArray(x.grades) ? x.grades.slice(0, 50) : []
+        }
+      }));
+      for (let i = 0; i < items.length; i += 400) {
+        await run(async () => {
+          const batch = fb.writeBatch(db);
+          items.slice(i, i + 400).forEach(it => batch.set(subjRef(it.id), it.data));
+          await batch.commit();
+        });
+      }
+      const nGrades = items.reduce((a, it) => a + it.data.grades.length, 0);
+      try { await fb.setDoc(metaRef(), { legacyEmail: email.slice(0, 200), legacyUid: u.uid, importedAt: new Date().toISOString(), subjects: items.length, grades: nGrades }); } catch { /* information seulement */ }
+      return { nSubjects: items.length, nGrades, nParents };
+    });
+  }
+  async function openLegacyImport() {
+    const had = state.subjects.length;
+    const res = await dialog({
+      title: 'Récupérer mes anciennes notes', ok: 'Récupérer mes notes',
+      html: `<p>Entre l'<strong>adresse e-mail</strong> et le <strong>mot de passe</strong> de ton ancien compte (celui d'avant le transfert). Tes matières, tes notes et leurs dates sont copiées sur ton compte Admifreeble, donc ton graphique d'évolution est conservé.</p>
+        ${had ? `<p class="muted small">Tes ${had} matière${had > 1 ? 's' : ''} actuelle${had > 1 ? 's' : ''} ne ${had > 1 ? 'sont' : 'est'} pas effacée${had > 1 ? 's' : ''} : les anciennes s'ajoutent à côté.</p>` : ''}
+        <label class="field">E-mail de l'ancien compte<input id="l-mail" type="email" autocomplete="off" inputmode="email"></label>
+        <label class="field">Mot de passe de l'ancien compte<input id="l-pass" type="password" autocomplete="off"></label>
+        <button type="button" class="link" id="l-forgot">Ancien mot de passe oublié ?</button>
+        <p class="muted small">L'ancien compte n'est ni modifié ni supprimé : tu peux refaire le transfert plus tard sans créer de doublons.</p>`,
+      read: async () => {
+        const m = $('#l-mail').value.trim(), p = $('#l-pass').value;
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) throw new Error("Entre l'adresse e-mail de ton ancien compte.");
+        if (!p) throw new Error('Entre le mot de passe de ton ancien compte.');
+        try { return await importLegacy(m, p); }
+        catch (err) { throw /invalid-credential|wrong-password|user-not-found/.test(err.code || '') ? new Error("E-mail ou mot de passe de l'ancien compte incorrect.") : friendly(err); }
+      }
+    });
+    if (!res) return;
+    await loadSubjects();
+    try { const n = await syncEcts(); if (n) render(); } catch { /* ignoré */ }
+    $('#legacy-notice').hidden = true;
+    toast(`${res.nSubjects} matière${res.nSubjects > 1 ? 's' : ''} et ${res.nGrades} note${res.nGrades > 1 ? 's' : ''} récupérée${res.nGrades > 1 ? 's' : ''}`);
+    if (res.nParents) await dialog({
+      title: 'Notes récupérées', ok: 'Compris', cancel: false,
+      html: `<p>Tu avais ${res.nParents} accès parent sur l'ancien site. Les anciens identifiants parents ne fonctionnent plus : recrée-les dans <strong>Compte → Comptes parents</strong> et transmets les nouveaux identifiants.</p>`
+    });
+  }
+  // Bouton « mot de passe oublié » de l'ancien compte : e-mail envoyé par l'ancien projet
+  document.addEventListener('click', async e => {
+    if (e.target.id !== 'l-forgot') return;
+    const m = $('#l-mail').value.trim();
+    if (!m.includes('@')) { $('#dlg-error').textContent = "Entre d'abord l'adresse e-mail de ton ancien compte."; return; }
+    const app = fb.initializeApp(LEGACY, 'reset-' + Date.now());
+    try { const la = fb.getAuth(app); la.languageCode = 'fr'; await fb.sendPasswordResetEmail(la, m); $('#dlg-error').textContent = ''; toast('E-mail envoyé pour ton ancien compte (pense aux spams).'); }
+    catch (err) { $('#dlg-error').textContent = friendly(err).message; }
+    finally { try { await fb.deleteApp(app); } catch { /* ignoré */ } }
+  });
+  async function showLegacyNotice() {
+    let done = false;
+    try { done = (await fb.getDoc(metaRef())).exists(); } catch { /* ignoré */ }
+    let closed = false; try { closed = localStorage.getItem('legacyNoticeClosed:' + state.user.uid) === '1'; } catch { /* ignoré */ }
+    $('#legacy-notice').hidden = done || closed;
+  }
+  $('#legacy-open').addEventListener('click', () => openLegacyImport().catch(err => toast(err.message)));
+  $('#legacy-close').addEventListener('click', () => {
+    $('#legacy-notice').hidden = true;
+    try { localStorage.setItem('legacyNoticeClosed:' + state.user.uid, '1'); } catch { /* ignoré */ }
   });
 
   // ---------- Rendu ----------
@@ -620,13 +762,14 @@
     m = document.createElement('div'); m.className = 'menu';
     m.innerHTML = state.viewer
       ? `<button data-m="logout">Se déconnecter</button><button data-m="delete-parent" class="del">Supprimer mon compte parent</button>`
-      : `<button data-m="parents">Comptes parents</button><button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mon compte</button>`;
+      : `<button data-m="legacy">Récupérer mes anciennes notes</button><button data-m="parents">Comptes parents</button><button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mes données et mes accès parents</button>`;
     document.body.appendChild(m);
     m.addEventListener('click', async ev => {
       const k = ev.target.dataset.m; m.remove();
       try {
         if (k === 'logout') { await run(() => fb.signOut(auth)); setMode('login'); }
         if (k === 'parents' && !state.viewer) await openParents();
+        if (k === 'legacy' && !state.viewer) await openLegacyImport();
         if (k === 'delete-parent' && state.viewer) {
           const ok = await dialog({
             title: 'Supprimer mon compte parent', ok: 'Supprimer', danger: true,
@@ -635,8 +778,10 @@
             read: async () => {
               const u = auth.currentUser;
               await run(() => fb.reauthenticateWithCredential(u, fb.EmailAuthProvider.credential(u.email, $('#d-pass').value)));
-              try { await fb.deleteDoc(fb.doc(db, 'users', state.viewer.studentUid, 'viewers', u.uid)); } catch { /* déjà retiré */ }
-              try { await fb.deleteDoc(fb.doc(db, 'parents', u.uid)); } catch { /* déjà retiré */ }
+              // Garde-fou : un compte Admifreeble n'est jamais supprimé d'ici
+              if (isAdmiMail(u.email)) throw new Error("Ce compte est un compte Admifreeble : il ne peut pas être supprimé depuis ce site.");
+              try { await fb.deleteDoc(fb.doc(db, ROOT, state.viewer.studentUid, 'viewers', u.uid)); } catch { /* déjà retiré */ }
+              try { await fb.deleteDoc(fb.doc(db, PARENTS, u.uid)); } catch { /* déjà retiré */ }
               await run(() => fb.deleteUser(u));
               return true;
             }
@@ -668,8 +813,8 @@
         }
         if (k === 'delete') {
           const ok = await dialog({
-            title: 'Supprimer mon compte', ok: 'Supprimer définitivement', danger: true,
-            html: `<p>Toutes tes matières et notes seront effacées. Confirme avec ton mot de passe.</p>
+            title: 'Supprimer mes données', ok: 'Supprimer définitivement', danger: true,
+            html: `<p>Toutes tes matières et notes sur ce site seront effacées, et tes accès parents retirés. Ton compte Admifreeble est conservé (il sert aussi pour Admifreeble, Scrollib et SAiM). Confirme avec ton mot de passe.</p>
                    <label class="field">Mot de passe<input id="d-pass" type="password" autocomplete="current-password"></label>`,
             read: async () => {
               const u = auth.currentUser;
@@ -680,14 +825,13 @@
                 await batch.commit();
               });
               try {
-                const vs = await fb.getDocs(fb.collection(db, 'users', u.uid, 'viewers'));
+                const vs = await fb.getDocs(fb.collection(db, ROOT, u.uid, 'viewers'));
                 for (const v of vs.docs) await fb.deleteDoc(v.ref);
               } catch { /* pas de compte parent */ }
-              await run(() => fb.deleteUser(u));
               return true;
             }
           });
-          if (ok) { setMode('register'); toast('Compte supprimé'); }
+          if (ok) { state.subjects = []; render(); toast('Données supprimées'); }
         }
       } catch (err) { toast(err.message); }
     });
@@ -951,7 +1095,7 @@
     const r = new Uint32Array(3); crypto.getRandomValues(r);
     return `${W[r[0] % W.length]}-${W[r[1] % W.length]}-${1000 + (r[2] % 9000)}`;
   }
-  const viewersCol = () => fb.collection(db, 'users', state.user.uid, 'viewers');
+  const viewersCol = () => fb.collection(db, ROOT, state.user.uid, 'viewers');
   async function listParents() {
     const snap = await fb.getDocs(viewersCol());
     return snap.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
@@ -966,10 +1110,10 @@
       try {
         await fb.updateProfile(cred.user, { displayName: name });
         const now = new Date().toISOString();
-        await fb.setDoc(fb.doc(db, 'users', state.user.uid, 'viewers', cred.user.uid), { name, email, createdAt: now });
-        await fb.setDoc(fb.doc(fb.getFirestore(sec), 'parents', cred.user.uid), { studentUid: state.user.uid, studentName: state.user.name, createdAt: now });
+        await fb.setDoc(fb.doc(db, ROOT, state.user.uid, 'viewers', cred.user.uid), { name, email, createdAt: now });
+        await fb.setDoc(fb.doc(fb.getFirestore(sec), PARENTS, cred.user.uid), { studentUid: state.user.uid, studentName: state.user.name, createdAt: now });
       } catch (err) {
-        try { await fb.deleteDoc(fb.doc(db, 'users', state.user.uid, 'viewers', cred.user.uid)); } catch { /* ignoré */ }
+        try { await fb.deleteDoc(fb.doc(db, ROOT, state.user.uid, 'viewers', cred.user.uid)); } catch { /* ignoré */ }
         try { await fb.deleteUser(cred.user); } catch { /* ignoré */ }
         throw err && err.code === 'permission-denied' ? new Error(RULES_MSG) : friendly(err);
       }
@@ -981,7 +1125,7 @@
   // Retirer l'accès = supprimer l'autorisation. Le compte parent reste reconnu comme parent
   // (il voit « accès retiré ») et ne devient jamais un compte étudiant vide.
   async function removeParent(uid) {
-    await run(() => fb.deleteDoc(fb.doc(db, 'users', state.user.uid, 'viewers', uid)));
+    await run(() => fb.deleteDoc(fb.doc(db, ROOT, state.user.uid, 'viewers', uid)));
   }
   const parentRow = p => `<li data-p="${esc(p.uid)}"><div><strong>${esc(p.name)}</strong><span>${esc(p.email)}</span></div>
     <button type="button" class="btn ghost small-btn" data-rm="${esc(p.uid)}">Retirer l'accès</button></li>`;
@@ -1004,7 +1148,7 @@
         if (list.length >= MAX_PARENTS) return null;
         const name = $('#p-name').value.trim().slice(0, 80), email = $('#p-email').value.trim(), pw = $('#p-pass').value;
         if (!name) throw new Error('Indique un nom pour le parent (ex. Maman).');
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Adresse e-mail du parent invalide.');
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || isAdmiMail(email)) throw new Error('Adresse e-mail du parent invalide.');
         if (email.toLowerCase() === String(state.user.email).toLowerCase()) throw new Error("Utilise une autre adresse que la tienne.");
         if (pw.length < 8) throw new Error('Le mot de passe doit faire au moins 8 caractères.');
         await createParent(name, email, pw);
