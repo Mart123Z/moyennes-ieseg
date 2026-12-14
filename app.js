@@ -1162,13 +1162,12 @@
         <ul class="parents" id="parents-list">${list.map(parentRow).join('') || '<li class="muted none-p">Aucun compte parent pour l\'instant.</li>'}</ul>
         ${list.length >= MAX_PARENTS ? `<p class="muted small">Maximum ${MAX_PARENTS} comptes parents.</p>` : `
         <h4 class="p-h">Nouveau compte parent</h4>
-        <label class="field">Nom affiché<input id="p-name" maxlength="80" placeholder="ex. Maman, Papa…" autocomplete="off"></label>
         <label class="field">E-mail du parent <small>(sert d'identifiant et à réinitialiser le mot de passe)</small><input id="p-email" type="email" autocomplete="off" inputmode="email"></label>
         <label class="field">Mot de passe à lui transmettre<span class="p-pass"><input id="p-pass" autocomplete="off" value="${genPassword()}"><button type="button" class="btn ghost small-btn" id="p-gen">Générer</button></span></label>`}`,
       read: async () => {
         if (list.length >= MAX_PARENTS) return null;
-        const name = $('#p-name').value.trim().slice(0, 80), email = $('#p-email').value.trim(), pw = $('#p-pass').value;
-        if (!name) throw new Error('Indique un nom pour le parent (ex. Maman).');
+        const email = $('#p-email').value.trim(), pw = $('#p-pass').value;
+        const name = email.split('@')[0].slice(0, 80);   // le parent est désigné par le début de son e-mail
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || isAdmiMail(email)) throw new Error('Adresse e-mail du parent invalide.');
         if (email.toLowerCase() === String(state.user.email).toLowerCase()) throw new Error("Utilise une autre adresse que la tienne.");
         if (pw.length < 8) throw new Error('Le mot de passe doit faire au moins 8 caractères.');
