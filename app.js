@@ -60,6 +60,33 @@
     'unavailable': 'Serveur injoignable, vérifie ta connexion.'
   };
   const friendly = e => new Error(ERR[e && e.code] || (e && !e.code && e.message) || 'Une erreur est survenue.');
+
+  // ---------- Écran de connexion commun (connexion.js, identique dans les 5 dépôts) ----------
+  // Remplace l'ancien formulaire (#auth, gardé caché pour la fenêtre « Mot de passe oublié »).
+  const gateP = import('./connexion.js?v=1').then(m => m.createGate({
+    el: (() => { const d = document.createElement('div'); d.dataset.state = 'loading'; document.body.appendChild(d); return d; })(),
+    app: { key: 'mie', name: 'Mieseg', logo: ($('#auth .g-logo') || {}).outerHTML || '',
+      sub: "Tes notes et tes moyennes. Ancien compte Mieseg : connecte-toi avec ton compte Admifreeble, puis récupère tes notes depuis le menu." },
+    api: {
+      signIn: async (email, pass) => {
+        if (!configured) throw { userMessage: 'Configuration Firebase manquante.' };
+        try { await fb.signInWithEmailAndPassword(auth, email, pass); }
+        catch (err) {
+          // Identifiants refusés : si c'est un compte de l'ancien site, on explique quoi faire
+          const hint = !isAdmiMail(email) && /invalid-credential|wrong-password|user-not-found/.test(err.code || '') ? await legacyLoginHint(email, pass) : null;
+          if (hint) throw { userMessage: hint };
+          throw err;
+        }
+      },
+      createUser: async (e, p) => (await fb.createUserWithEmailAndPassword(auth, e, p)).user,
+      setName: (u, n) => fb.updateProfile(u, { displayName: n }),
+      resetPassword: e => fb.sendPasswordResetEmail(auth, e),
+      signOut: () => fb.signOut(auth)
+    },
+    // Même document de départ que celui créé par Admifreeble
+    onStudentCreated: (u, name) => fb.setDoc(fb.doc(db, 'users', u.uid), { name, created: Date.now(), data: {} }, { merge: true }).catch(() => {})
+  }));
+  const gateDo = f => gateP.then(f).catch(() => { $('#auth').hidden = false; });
   async function run(fn) { try { return await fn(); } catch (e) { throw friendly(e); } }
 
   const round2 = n => Math.round(n * 100) / 100;
@@ -190,11 +217,13 @@
     state.user = null; state.subjects = []; state.viewer = null;
     document.body.classList.remove('viewer');
     destroyCharts();
-    $('#app').hidden = true; $('#auth').hidden = false;
+    $('#app').hidden = true; $('#auth').hidden = true;
+    gateDo(g => g.show('form', ''));
   }
   async function showApp(u) {
     state.user = { uid: u.uid, email: u.email, name: u.displayName || u.email.split('@')[0] };
     $('#auth').hidden = true; $('#app').hidden = false;
+    gateDo(g => g.show('off'));
     $('#legacy-notice').hidden = true;
     $('#hello').textContent = `Bonjour ${state.user.name}`;
     state.subjects = [];
@@ -203,6 +232,12 @@
       const snap = await fb.getDoc(fb.doc(db, PARENTS, u.uid));
       if (snap.exists()) state.viewer = { studentUid: snap.data().studentUid, studentName: snap.data().studentName || "l'étudiant" };
     } catch { /* règles non mises à jour ou pas un compte parent : compte étudiant */ }
+    // Compte parent sans enfant relié : rien à afficher ici, on l'envoie vers son espace parent
+    if (!state.viewer && !isAdmiMail(u.email)) {
+      $('#app').hidden = true;
+      gateDo(g => g.parent(u, "Aucun enfant n'est encore relié à ton compte. Dans ton espace parent, crée le compte de ton enfant ou donne-lui ton code parent : ses notes apparaîtront ici."));
+      return;
+    }
     document.body.classList.toggle('viewer', !!state.viewer);
     $('#evo-title').textContent = state.viewer ? `Évolution de la moyenne de ${state.viewer.studentName}` : 'Évolution de ta moyenne';
     if (state.viewer) {
@@ -746,12 +781,13 @@
     if (m) { m.remove(); return; }
     m = document.createElement('div'); m.className = 'menu';
     m.innerHTML = state.viewer
-      ? `<button data-m="logout">Se déconnecter</button><button data-m="delete-parent" class="del">Supprimer mon compte parent</button>`
-      : `<button data-m="legacy">Récupérer mes anciennes notes</button><button data-m="parents">Comptes parents</button><button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mes données et mes accès parents</button>`;
+      ? `<button data-m="sam">Mon espace parent</button><button data-m="logout">Se déconnecter</button><button data-m="delete-parent" class="del">Supprimer mon compte parent</button>`
+      : `<button data-m="sam">Mon compte, abonnement et parents</button><button data-m="legacy">Récupérer mes anciennes notes</button><button data-m="parents">Comptes parents</button><button data-m="logout">Se déconnecter</button><button data-m="reset" class="del">Réinitialiser mes données</button><button data-m="delete" class="del">Supprimer mes données et mes accès parents</button>`;
     document.body.appendChild(m);
     m.addEventListener('click', async ev => {
       const k = ev.target.dataset.m; m.remove();
       try {
+        if (k === 'sam') { location.href = 'https://mart123z.github.io/SAM/compte.html' + (state.viewer ? '' : '#mes-parents'); return; }
         if (k === 'logout') { await run(() => fb.signOut(auth)); setMode('login'); }
         if (k === 'parents' && !state.viewer) await openParents();
         if (k === 'legacy' && !state.viewer) await openLegacyImport();
@@ -1294,8 +1330,7 @@
   setMode('login');
   if (!configured) {
     showAuth();
-    $('#setup').hidden = false;
-    $('#auth-submit').disabled = true;
+    gateDo(g => g.show('error', 'Configuration Firebase manquante (voir le README).'));
   } else {
     fb.setPersistence(auth, fb.browserLocalPersistence).catch(() => {});
     // Transfert : à la première visite après le transfert, on repart de la page de connexion
