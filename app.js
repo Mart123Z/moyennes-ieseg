@@ -63,7 +63,7 @@
 
   // ---------- Écran de connexion commun (connexion.js, identique dans les 5 dépôts) ----------
   // Remplace l'ancien formulaire (#auth, gardé caché pour la fenêtre « Mot de passe oublié »).
-  const gateP = import('./connexion.js?v=1').then(m => m.createGate({
+  const gateP = import('./connexion.js?v=2').then(m => m.createGate({
     el: (() => { const d = document.createElement('div'); d.dataset.state = 'loading'; document.body.appendChild(d); return d; })(),
     app: { key: 'mie', name: 'Mieseg', logo: ($('#auth .g-logo') || {}).outerHTML || '',
       sub: "Tes notes et tes moyennes. Ancien compte Mieseg : connecte-toi avec ton compte Admifreeble, puis récupère tes notes depuis le menu." },
@@ -222,6 +222,7 @@
   }
   async function showApp(u) {
     state.user = { uid: u.uid, email: u.email, name: u.displayName || u.email.split('@')[0] };
+    gateP.then(() => import('./connexion.js?v=2')).then(m => m.syncProfile(u)).catch(() => {});   // profil commun (identifiant, e-mail)
     $('#auth').hidden = true; $('#app').hidden = false;
     gateDo(g => g.show('off'));
     $('#legacy-notice').hidden = true;
