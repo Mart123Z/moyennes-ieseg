@@ -87,7 +87,7 @@
 
     <nav class="sems" id="sems" aria-label="Semestres">
       <button type="button" class="sem on" data-sem="S1" aria-current="page">S1</button>
-      <button type="button" class="sem" data-sem="S2" aria-disabled="true" title="Bientôt disponible">S2</button>
+      <button type="button" class="sem" data-sem="S2">S2</button>
       <button type="button" class="sem" data-sem="S3" aria-disabled="true" title="Bientôt disponible">S3</button>
       <button type="button" class="sem" data-sem="S4" aria-disabled="true" title="Bientôt disponible">S4</button>
       <button type="button" class="sem" data-sem="S5" aria-disabled="true" title="Bientôt disponible">S5</button>
@@ -96,7 +96,7 @@
 
     <section class="band summary">
       <div class="sum-main">
-        <p class="eyebrow">Moyenne générale</p>
+        <p class="eyebrow">Moyenne générale du <span data-semlab>S1</span></p>
         <p class="gpa"><span id="gpa">–</span><small>/20</small></p>
         <p class="sum-meta" id="sum-meta">Ajoute une matière pour commencer.</p>
         <label class="target">Objectif par matière
@@ -126,7 +126,7 @@
       <form class="add-subject" id="add-subject" novalidate>
         <div class="add-head"><h2>Ajouter une matière</h2>
           <div class="add-actions"><button type="button" class="btn ghost" id="btn-import">Importer depuis Aurion (CSV)</button>
-          <button type="button" class="btn ghost" id="btn-template">Template S1 (Bachelor 1)</button></div></div>
+          <button type="button" class="btn ghost" id="btn-template">Template <span data-semlab>S1</span> (Bachelor 1)</button></div></div>
         <div class="row">
           <label class="field grow">Nom de la matière
             <input id="s-name" maxlength="100" placeholder="ex. Finance d'entreprise" required>
@@ -143,15 +143,15 @@
       <div class="empty" id="empty" hidden>
         <p><strong>Aucune matière pour l'instant.</strong></p>
         <p>Ajoute ta première matière ci-dessus, puis tes notes avec leur pourcentage (ex. Partiel 40 %, Contrôle continu 30 %…).</p>
-        <p>En 1re année du PGE ? Charge directement toutes les matières du S1 avec leurs pondérations :</p>
+        <p>En 1re année du PGE ? Charge directement toutes les matières du <span data-semlab>S1</span> avec leurs crédits ECTS :</p>
         <div class="empty-actions"><button type="button" class="btn primary" id="empty-import">Importer mes notes Aurion</button>
         <button type="button" class="btn ghost" data-tuto>▶ Voir le tutoriel (1 min)</button>
-        <button type="button" class="btn ghost" id="empty-template">Utiliser le template S1</button></div>
+        <button type="button" class="btn ghost" id="empty-template">Utiliser le template <span data-semlab>S1</span></button></div>
       </div>
     </section>
 
     <footer class="foot">
-      <p>Moyenne d'une matière = somme (note × %) ÷ somme des %. Moyenne générale pondérée par les crédits ECTS. Outil indépendant, non officiel : seul le relevé de l'école fait foi.</p>
+      <p>Moyenne d'une matière = somme (note × %) ÷ somme des %. Moyenne générale de chaque semestre pondérée par les crédits ECTS. Outil indépendant, non officiel : seul le relevé de l'école fait foi.</p>
     </footer>
   </div>
 
@@ -183,7 +183,7 @@
   <script src="vendor/jspdf.plugin.autotable.min.js"></script>
   <script src="vendor/firebase.js"></script>
   <script src="firebase-config.js?v=2"></script>
-  <script src="templates.js?v=2"></script>
-  <script src="app.js?v=8"></script>
+  <script src="templates.js?v=3"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

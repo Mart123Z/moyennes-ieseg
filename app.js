@@ -106,6 +106,27 @@
     if (!Number.isFinite(weight) || weight <= 0 || weight > 100) throw new Error('Le pourcentage doit être compris entre 0 et 100.');
     return { label, value: round2(value), weight: round2(weight) };
   }
+  // ---------- Semestres ----------
+  // Le semestre d'une matière est porté par sa position : S1 = 0 à 999, S2 = 1000 à 1999, etc.
+  // Les matières créées avant l'arrivée du S2 restent donc en S1, et les règles Firestore ne changent pas.
+  const SEM_STEP = 1000, SEM_ON = [1, 2];
+  const semOf = s => Math.floor((s.position || 0) / SEM_STEP) + 1;
+  const mine = (sem = state.sem) => state.subjects.filter(s => semOf(s) === sem);
+  const nextPosition = sem => mine(sem).reduce((m, s) => Math.max(m, s.position || 0), (sem - 1) * SEM_STEP) + 1;
+  const tplOf = sem => (window.SEMESTER_TEMPLATES || []).find(t => t.sem === sem);
+  try { const n = Number(localStorage.getItem('mieseg-sem')); state.sem = SEM_ON.includes(n) ? n : 1; } catch { state.sem = 1; }
+  function setSem(n) {
+    state.sem = n;
+    try { localStorage.setItem('mieseg-sem', String(n)); } catch { /* ignoré */ }
+  }
+  function renderSem() {
+    document.querySelectorAll('#sems .sem').forEach(b => {
+      const on = b.dataset.sem === 'S' + state.sem;
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('[data-semlab]').forEach(x => { x.textContent = 'S' + state.sem; });
+  }
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const dataUid = () => state.viewer ? state.viewer.studentUid : state.user.uid;
   const subjCol = () => fb.collection(db, ROOT, dataUid(), 'subjects');
@@ -115,8 +136,8 @@
       const snap = await fb.getDocs(fb.query(subjCol(), fb.orderBy('position')));
       return snap.docs.map(d => { const x = d.data(); return { id: d.id, name: x.name, credits: x.credits, position: x.position, grades: x.grades || [] }; });
     }),
-    addSubject: (data, grades = []) => run(async () => {
-      const position = state.subjects.reduce((m, s) => Math.max(m, s.position || 0), 0) + 1;
+    addSubject: (data, grades = [], sem = state.sem) => run(async () => {
+      const position = nextPosition(sem);
       const ref = await fb.addDoc(subjCol(), { ...data, position, grades });
       return { id: ref.id, ...data, position, grades };
     }),
@@ -140,7 +161,7 @@
   }
   function overall() {
     let sum = 0, cr = 0, n = 0;
-    state.subjects.forEach(s => {
+    mine().forEach(s => {
       const { avg } = stats(s);
       if (avg != null && s.credits > 0) { sum += avg * s.credits; cr += s.credits; n++; }
     });
@@ -157,7 +178,7 @@
     return w > 0 ? gs.reduce((a, g) => a + g.value * g.weight, 0) / w : null;
   }
   function history(subjectId = 'all') {
-    const subs = subjectId === 'all' ? state.subjects : state.subjects.filter(s => s.id === subjectId);
+    const subs = subjectId === 'all' ? mine() : state.subjects.filter(s => s.id === subjectId);
     const dates = [...new Set(subs.flatMap(s => s.grades.filter(g => isGraded(g) && g.date).map(g => g.date)))].sort();
     const undated = subs.some(s => s.grades.some(g => isGraded(g) && !g.date));
     if (!dates.length && undated) dates.push(todayISO());
@@ -356,7 +377,7 @@
       if (!old.length) throw new Error("Aucune matière n'a été trouvée sur cet ancien compte.");
       // Copie à l'identique (mêmes identifiants de matière) : refaire le transfert met à jour sans créer de doublons.
       const have = new Map(state.subjects.map(s => [s.id, s]));
-      let pos = state.subjects.reduce((m, s) => Math.max(m, s.position || 0), 0);
+      let pos = nextPosition(1) - 1;   // l'ancien site ne connaissait que le S1
       const items = old.map(x => ({
         id: x.id,
         data: {
@@ -434,11 +455,11 @@
   function renderSummary() {
     const o = overall();
     $('#gpa').textContent = fmt(o.avg);
-    $('#sum-meta').textContent = !state.subjects.length ? 'Ajoute une matière pour commencer.'
+    $('#sum-meta').textContent = !mine().length ? 'Ajoute une matière pour commencer.'
       : o.n === 0 ? (state.viewer ? 'Pas encore de note.' : 'Ajoute des notes pour voir ta moyenne.')
       : `${o.n} matière${o.n > 1 ? 's' : ''} notée${o.n > 1 ? 's' : ''} · ${fmtP(o.credits)} crédits ECTS pris en compte`;
     const target = getTarget();
-    $('#sum-bars').innerHTML = state.subjects.map(s => {
+    $('#sum-bars').innerHTML = mine().map(s => {
       const { avg } = stats(s);
       const pct = avg == null ? 0 : avg / 20 * 100;
       return `<div class="bar"><span class="nm" title="${esc(s.name)}">${esc(s.name)}</span>
@@ -580,14 +601,14 @@
     };
   }
   const narrow = () => window.innerWidth < 600;
-  const subjectSeries = () => state.subjects.map((s, i) => ({ label: s.name, color: col(i), points: history(s.id) })).filter(x => x.points.length);
+  const subjectSeries = () => mine().map((s, i) => ({ label: s.name, color: col(i), points: history(s.id) })).filter(x => x.points.length);
 
   // Graphique en toile d'araignée : moyenne de chaque matière notée
   function radarConfig({ forPdf = false } = {}) {
     const dark = !forPdf && isDark();
     const ink = dark ? '#c9d6e2' : '#26394b', grid = dark ? '#2c4054' : '#dbe3ea';
     const main = dark ? '#7fb7d6' : '#16324f';
-    const rows = state.subjects.map(s => ({ s, a: stats(s).avg })).filter(x => x.a != null);
+    const rows = mine().map(s => ({ s, a: stats(s).avg })).filter(x => x.a != null);
     const target = getTarget();
     const max = !forPdf && narrow() ? 11 : 16;
     const wrap = t => { const w = t.split(' '), out = []; let cur = ''; for (const x of w) { if ((cur + ' ' + x).trim().length > max && cur) { out.push(cur); cur = x; } else cur = (cur + ' ' + x).trim(); } out.push(cur); return out.length > 4 ? [...out.slice(0, 3), out.slice(3).join(' ').slice(0, max - 1) + '…'] : out; };
@@ -622,9 +643,9 @@
     const sel = $('#evo-subject');
     const cur = sel.value || 'all';
     sel.innerHTML = '<option value="all">Moyenne générale</option><option value="subjects">Toutes les matières</option>'
-      + state.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+      + mine().map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
     sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'all';
-    $('#charts').hidden = !state.subjects.some(s => s.grades.some(isGraded));
+    $('#charts').hidden = !mine().some(s => s.grades.some(isGraded));
     const box = $('#evo-fig');
     if (state.evo) { state.evo.destroy(); state.evo = null; }
     if (sel.value === 'subjects') {
@@ -654,7 +675,7 @@
     const { _count, ...cfg } = radarConfig();
     const ok = _count >= 3;
     $('#radar-fig').hidden = !ok;
-    const below = state.subjects.filter(s => { const a = stats(s).avg; return a != null && a < getTarget(); }).map(s => s.name);
+    const below = mine().filter(s => { const a = stats(s).avg; return a != null && a < getTarget(); }).map(s => s.name);
     $('#radar-note').textContent = !ok ? 'Il faut au moins 3 matières notées pour dessiner la toile.'
       : below.length ? `Sous l'objectif : ${below.join(', ')}.` : `Toutes ${state.viewer ? 'les' : 'tes'} matières notées sont au-dessus de l'objectif (${fmtP(getTarget())}/20).`;
     if (ok && window.Chart) state.radar = new Chart($('#radar-canvas'), cfg);
@@ -662,20 +683,23 @@
   $('#evo-subject').addEventListener('change', renderEvolution);
   $('#sems').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.getAttribute('aria-disabled') === 'true') toast(`${b.dataset.sem} : bientôt disponible (pondérations à venir).`);
+    if (b.getAttribute('aria-disabled') === 'true') { toast(`${b.dataset.sem} : bientôt disponible (pondérations à venir).`); return; }
+    setSem(Number(b.dataset.sem.slice(1))); render();
   });
 
   function render() {
     destroyCharts();
+    renderSem();
+    const list = mine();
     renderSummary();
     renderEvolution();
     renderRadar();
-    $('#empty').hidden = state.subjects.length > 0 || !!state.viewer;
-    $('#viewer-empty').hidden = state.subjects.length > 0 || !state.viewer;
-    if (state.viewer && !state.subjects.length && !$('#viewer-empty-text').dataset.locked) $('#viewer-empty-text').textContent = `${state.viewer.studentName} n'a pas encore ajouté de notes.`;
-    $('#cards').innerHTML = state.subjects.map(cardHTML).join('');
+    $('#empty').hidden = list.length > 0 || !!state.viewer;
+    $('#viewer-empty').hidden = list.length > 0 || !state.viewer;
+    if (state.viewer && !list.length && !$('#viewer-empty-text').dataset.locked) $('#viewer-empty-text').textContent = `${state.viewer.studentName} n'a pas encore ajouté de notes au S${state.sem}.`;
+    $('#cards').innerHTML = list.map(cardHTML).join('');
     const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (window.Chart) state.subjects.forEach(s => {
+    if (window.Chart) list.forEach(s => {
       const cv = document.getElementById('c-' + s.id);
       if (cv) state.charts.push(new Chart(cv, donutConfig(s, { animate })));
     });
@@ -725,9 +749,12 @@
         const ok = await dialog({
           title: 'Modifier la matière',
           html: `<label class="field">Nom<input id="d-name" maxlength="100" value="${esc(s.name)}"></label>
-                 <label class="field">Crédits ECTS<input id="d-cred" inputmode="decimal" value="${s.credits}"></label>`,
+                 <label class="field">Crédits ECTS<input id="d-cred" inputmode="decimal" value="${s.credits}"></label>
+                 <label class="field">Semestre<select id="d-sem">${SEM_ON.map(n => `<option value="${n}"${n === semOf(s) ? ' selected' : ''}>S${n}</option>`).join('')}</select></label>`,
           read: async () => {
             const data = checkSubject($('#d-name').value, parseNum($('#d-cred').value));
+            const sem = Number($('#d-sem').value);
+            if (sem !== semOf(s)) data.position = nextPosition(sem);
             await store.updateSubject(s, data);
             Object.assign(s, data);
             return true;
@@ -863,9 +890,9 @@
 
   // ---------- Modèles de semestre ----------
   function openTemplate() {
-    const tpl = (window.SEMESTER_TEMPLATES || [])[0];
+    const sem = state.sem, tpl = tplOf(sem);
     if (!tpl) return toast('Aucun modèle disponible.');
-    const have = new Set(state.subjects.map(s => s.name.trim().toLowerCase()));
+    const have = new Set(mine(sem).map(s => s.name.trim().toLowerCase()));
     const rows = tpl.subjects.map((m, i) => {
       const exists = have.has(m.name.toLowerCase());
       const ects = m.ects ?? m.ectsProvisoire;
@@ -893,7 +920,7 @@
           return { data, grades };
         });
         let n = 0;
-        for (const it of items) { state.subjects.push(await store.addSubject(it.data, it.grades)); n++; }
+        for (const it of items) { state.subjects.push(await store.addSubject(it.data, it.grades, sem)); n++; }
         return n;
       }
     }).then(n => { $('#dlg').classList.remove('wide'); if (n) { render(); toast(`${n} matière${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`); } });
@@ -919,6 +946,8 @@
     developpement: 'développement', reseaux: 'réseaux', general: 'général', generale: 'générale', creativite: 'créativité', seminaire: 'séminaire',
     responsabilite: 'responsabilité', competences: 'compétences', bureautiques: 'bureautiques', francais: 'français', allemand: 'allemand' };
   const prettyCourse = t => { const x = fixText(t).replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[a-z0-9]+/g, w => ACCENTS[w] || w).replace(/\bba s(\d)\b/g, 'BA S$1').replace(/\b(i{1,3})$/, m => m.toUpperCase()); return x.charAt(0).toUpperCase() + x.slice(1); };
+  // Cours sans semestre dans son code (ex. chinois) : le semestre vient de la liste Aurion de templates.js
+  const semByCode = code => { const c = ((window.ECTS_AURION || {}).courses || []).find(x => x.code === code); return c ? 'S' + (c.sem || 1) : ''; };
   function parseAurion(text) {
     const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
     if (!lines.length || !/^"?note"?;/i.test(lines[0].trim())) throw new Error("Ce fichier ne ressemble pas à l'export Aurion « Mes notes aux épreuves » (CSV).");
@@ -929,7 +958,7 @@
       if (!code) continue;
       const parts = code.split('_');
       const key = parts[parts.length - 1], course = parts[parts.length - 2];
-      const sem = (parts.find(x => /^S\d$/.test(x)) || '').toUpperCase();
+      const sem = (parts.find(x => /^S\d$/.test(x)) || '').toUpperCase() || semByCode(course);
       const lib = fixText(libelle).split(' - ').map(x => x.trim()).filter(Boolean);
       const evalLabel = lib.length > 1 ? lib[lib.length - 1] : key;
       const courseName = prettyCourse((lib[0] || course).replace(new RegExp('\\s*' + course + '\\s*$'), ''));
@@ -985,7 +1014,8 @@
     return null;
   }
   // Construit le plan d'import sans rien enregistrer
-  function planImport(rows) {
+  function planImport(rows, sem) {
+    const inSem = mine(sem);
     const importDate = todayISO();
     const work = new Map(); // id (ou "new:<code>") -> { subject, grades, isNew, tpl }
     const changes = [];
@@ -995,8 +1025,8 @@
       let entry = [...work.values()].find(e => e.code === r.course);
       if (!entry) {
         let subj = state.subjects.find(s => s.grades.some(g => g.src && g.src.split('_')[0] === r.course))
-          || (tpl && state.subjects.find(s => norm(s.name) === norm(tpl.name)))
-          || state.subjects.find(s => norm(s.name) === norm(r.courseName));
+          || (tpl && inSem.find(s => norm(s.name) === norm(tpl.name)))
+          || inSem.find(s => norm(s.name) === norm(r.courseName));
         if (subj) entry = { code: r.course, subject: subj, grades: subj.grades.map(g => ({ ...g })), isNew: false, tpl };
         else entry = {
           code: r.course, isNew: true, tpl,
@@ -1038,7 +1068,7 @@
       ok: 'Analyser le fichier',
       html: `<p>Dans Aurion : <strong>Ma scolarité → Cours → Mes notes aux épreuves – année courante</strong>, puis <strong>Exporter → CSV pour Microsoft Excel</strong>. Choisis ensuite ce fichier ici. Tu peux réimporter un nouvel export à chaque nouvelle note : rien n'est ajouté en double.</p>
         <button type="button" class="link tuto-link" data-tuto>▶ Voir le tutoriel vidéo (1 min)</button>
-        <label class="field">Semestre<select id="imp-sem">${sems.map(x => `<option value="${x}">${x}</option>`).join('')}</select></label>
+        <label class="field">Semestre<select id="imp-sem">${sems.map(x => `<option value="${x}"${x === 'S' + state.sem ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
         <label class="field">Fichier exporté d'Aurion <small>(même si son nom ne finit pas par .csv)</small><input id="imp-file" type="file"></label>`,
       read: async () => {
         const f = $('#imp-file').files[0];
@@ -1052,7 +1082,8 @@
       }
     });
     if (!parsed) return;
-    const plan = planImport(parsed.rows);
+    const sem = Number(parsed.sem.slice(1));
+    const plan = planImport(parsed.rows, sem);
     const label = { new: 'nouvelle', update: 'mise à jour', same: 'inchangée' };
     const count = k => plan.changes.filter(c => c.action === k).length;
     const groups = plan.entries.map((e, i) => {
@@ -1071,7 +1102,7 @@
         ${parsed.other ? `<p class="muted small">${parsed.other} note(s) d'un autre semestre ignorée(s).</p>` : ''}
         ${parsed.annual.length ? `<p class="muted small">Cours sans semestre dans Aurion (cours annuel ou mutualisé), inclus ici : ${parsed.annual.map(esc).join(', ')}.</p>` : ''}
         <ul class="imp">${groups}</ul>
-        ${plan.entries.some(e => e.isNew) ? '<p class="muted small">Les nouvelles matières sont créées avec le modèle du S1 quand il existe. Vérifie leurs crédits ECTS.</p>' : ''}`,
+        ${plan.entries.some(e => e.isNew) ? `<p class="muted small">Les nouvelles matières sont créées avec le modèle du ${parsed.sem} quand il existe. Vérifie leurs crédits ECTS.</p>` : ''}`,
       read: async () => {
         let saved = 0;
         for (const [i, e] of plan.entries.entries()) {
@@ -1080,7 +1111,7 @@
           if (e.grades.length > 50) throw new Error(`Trop d'évaluations pour ${e.subject.name}.`);
           if (e.isNew) {
             const data = checkSubject(e.subject.name, parseNum(document.querySelector(`.imp input[data-n="${i}"]`).value));
-            state.subjects.push(await store.addSubject(data, e.grades));
+            state.subjects.push(await store.addSubject(data, e.grades, sem));
           } else {
             await store.saveGrades(e.subject, e.grades);
             e.subject.grades = e.grades;
@@ -1091,7 +1122,7 @@
       }
     });
     $('#dlg').classList.remove('wide');
-    if (n) { render(); toast(`Notes importées (${n} matière${n > 1 ? 's' : ''})`); }
+    if (n) { setSem(sem); render(); toast(`Notes importées (${n} matière${n > 1 ? 's' : ''})`); }
   }
   // Tutoriel vidéo
   document.addEventListener('click', e => {
@@ -1219,7 +1250,7 @@
 
   $('#btn-pdf').addEventListener('click', () => {
     if (!window.jspdf) return toast("L'export PDF n'a pas pu se charger.");
-    if (!state.subjects.length) return toast('Ajoute au moins une matière avant d’exporter.');
+    if (!mine().length) return toast('Ajoute au moins une matière avant d’exporter.');
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, M = 16;
@@ -1230,7 +1261,7 @@
     // En-tête
     doc.setFillColor(...deep); doc.rect(0, 0, W, 44, 'F');
     doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
-    doc.text('Relevé de moyennes', M, 18);
+    doc.text(`Relevé de moyennes - Semestre ${state.sem}`, M, 18);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
     doc.text(state.viewer ? `${state.viewer.studentName} (consultation parent)` : `${state.user.name} - ${state.user.email}`, M, 26);
     doc.text(`Édité le ${today}`, M, 32);
@@ -1245,7 +1276,7 @@
     doc.autoTable({
       startY: 52, margin: { left: M, right: M },
       head: [['Matière', 'ECTS', '% noté', 'Moyenne /20']],
-      body: state.subjects.map(s => { const st = stats(s); return [s.name, pdfNum(s.credits, 1), `${fmtP(st.w)} %`, pdfNum(st.avg)]; }),
+      body: mine().map(s => { const st = stats(s); return [s.name, pdfNum(s.credits, 1), `${fmtP(st.w)} %`, pdfNum(st.avg)]; }),
       foot: [['Moyenne générale (pondérée ECTS)', { content: pdfNum(o.credits, 1), styles: { halign: 'right' } }, '', { content: pdfNum(o.avg), styles: { halign: 'right' } }]],
       headStyles: { fillColor: deep }, footStyles: { fillColor: [235, 240, 245], textColor: 20 },
       columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right', fontStyle: 'bold' } },
@@ -1270,7 +1301,7 @@
 
     // Détail par matière
     let y = doc.lastAutoTable.finalY + 12;
-    state.subjects.forEach(s => {
+    mine().forEach(s => {
       const st = stats(s);
       const need = 62 + Math.max(1, s.grades.length) * 8;
       if (y + Math.min(need, 120) > 285) { doc.addPage(); y = 18; }
@@ -1322,7 +1353,7 @@
       doc.text(`${i} / ${pages}`, W - M, 290, { align: 'right' });
     }
     const safe = (state.viewer ? state.viewer.studentName : state.user.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '_');
-    doc.save(`moyennes_${safe}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    doc.save(`moyennes_S${state.sem}_${safe}_${new Date().toISOString().slice(0, 10)}.pdf`);
     toast('PDF téléchargé');
   });
 

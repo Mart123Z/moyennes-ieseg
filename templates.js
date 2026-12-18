@@ -4,7 +4,7 @@
 // 3e valeur d'une évaluation (optionnelle) = clé de l'épreuve dans l'export Aurion (ex. MIDT, MCQ1, CONT2).
 window.SEMESTER_TEMPLATES = [
   {
-    id: 'pge-ba1-s1-2026',
+    id: 'pge-ba1-s1-2026', sem: 1,
     name: 'PGE Bachelor 1 — Semestre 1 (2026-2027)',
     note: "Pondérations relevées dans les supports de cours 2026-2027. Crédits ECTS confirmés sur Aurion (Mes cours).",
     subjects: [
@@ -91,12 +91,37 @@ window.SEMESTER_TEMPLATES = [
         evals: []
       }
     ]
+  },
+  {
+    id: 'pge-ba1-s2-2026', sem: 2,
+    name: 'PGE Bachelor 1 — Semestre 2 (2026-2027)',
+    note: "Matières et crédits ECTS relevés sur Aurion (Mes cours). Les évaluations et leurs pondérations seront ajoutées plus tard. Décoche les matières que tu ne suis pas.",
+    subjects: [
+      { name: 'Project Management', code: '1807', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Quantitative Methods for Economics and Finance', code: '3297', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Financial Accounting Fundamentals', code: '3299', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Inferential Statistics', code: '4043', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Algorithmic Thinking and Programming Structures', code: '3298', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Responsabilité juridique', code: '1808', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Sociologie', code: '1727', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Créativité', code: '1809', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Diversité', code: '1811', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Projet solidaire (projet interdisciplinaire)', code: '1729', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'English for Business S2', code: '1731', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'LV1 – Espagnol', ects: null, ectsProvisoire: 2, source: 'Pas encore sur Aurion au 18/12/2026 : 2 ECTS supposés, comme au S1 (total du S2 : 30)', evals: [] },
+      { name: 'LV2 – Chinois', code: '3481', ects: 0, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Academic & Professional Toolbox 2', code: '4044', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Advanced Excel', code: '1803', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Robust and Fake Statistics in Business', code: '3525', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Introduction to Web Development', code: '1810', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] }
+    ]
   }
 ];
 
 // Crédits ECTS officiels relevés sur Aurion (« Mes cours », 2026-2027), par code de cours.
 // Au chargement d'un compte, chaque matière reconnue (code Aurion des notes importées, nom du modèle
 // ou intitulé Aurion) reçoit automatiquement ces crédits. Total S1 : 30 ECTS.
+// « sem » : semestre du cours (1 par défaut).
 window.ECTS_AURION = {
   version: '2026-12-03',
   source: 'Aurion IÉSEG — Mes cours 2026-2027',
@@ -115,6 +140,23 @@ window.ECTS_AURION = {
     { code: '1726', ects: 4, aurion: 'Méthodes quantitatives et mathématiques' },
     { code: '1725', ects: 3, aurion: 'Processus de décision du consommateur' },
     { code: '1704', ects: 3, aurion: 'Projet interdisciplinaire : Investigating Business' },
-    { code: '1801', ects: 1, aurion: 'Séminaire de responsabilité' }
+    { code: '1801', ects: 1, aurion: 'Séminaire de responsabilité' },
+    // Semestre 2 (total avec l'espagnol, pas encore sur Aurion : 30 ECTS)
+    { code: '1807', sem: 2, ects: 3, aurion: 'Project Management' },
+    { code: '3297', sem: 2, ects: 3, aurion: 'Quantitative Methods for Economics and Finance' },
+    { code: '3299', sem: 2, ects: 2, aurion: 'Financial Accounting Fundamentals' },
+    { code: '4043', sem: 2, ects: 2, aurion: 'Inferential Statistics' },
+    { code: '3298', sem: 2, ects: 2, aurion: 'Algorithmic Thinking and Programming Structures' },
+    { code: '1808', sem: 2, ects: 2, aurion: 'Responsabilité juridique' },
+    { code: '1727', sem: 2, ects: 2, aurion: 'Sociologie' },
+    { code: '1809', sem: 2, ects: 2, aurion: 'Créativité' },
+    { code: '1811', sem: 2, ects: 2, aurion: 'Diversité' },
+    { code: '1729', sem: 2, ects: 2, aurion: 'Projet interdisciplinaire : Projet solidaire' },
+    { code: '1731', sem: 2, ects: 2, aurion: 'English for Business S2' },
+    { code: '3481', sem: 2, ects: 0, aurion: 'Chinois 2ème langue (niveau 1)' },
+    { code: '4044', sem: 2, ects: 1, aurion: 'Academic & Professional Toolbox II' },
+    { code: '1803', sem: 2, ects: 1, aurion: 'Advanced Excel' },
+    { code: '3525', sem: 2, ects: 1, aurion: 'Robust and Fake Statistics in Business' },
+    { code: '1810', sem: 2, ects: 1, aurion: 'Introduction to Web Development' }
   ]
 };

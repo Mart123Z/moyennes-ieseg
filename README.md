@@ -45,6 +45,12 @@ Dans Firebase, ouvre **Authentication**, puis **Paramètres** et **Domaines auto
 Le bouton **Template S1** ajoute d'un coup les matières du semestre 1 du PGE avec leurs évaluations et pondérations. Les notes sont créées « à venir » : l'étudiant les remplit au fil du semestre.
 Les données du modèle sont dans `templates.js` : pour corriger une pondération ou un crédit ECTS, modifie ce fichier.
 
+## Semestres (S1 et S2)
+
+Les onglets S1 et S2 séparent les matières : moyenne générale, graphiques, template, import Aurion et PDF ne concernent que le semestre affiché. Une matière se déplace d'un semestre à l'autre avec le crayon (« Modifier la matière »).
+Le semestre est porté par le champ `position` de la matière (S1 : 0 à 999, S2 : 1000 à 1999), donc **aucune règle Firestore à changer**. SAiM lit ce même repère.
+Le template S2 liste les matières et leurs crédits ; les évaluations (`evals`) sont à remplir dans `templates.js` quand elles seront connues, ainsi que le code Aurion de l'espagnol.
+
 ## Crédits ECTS officiels (Aurion)
 
 `templates.js` contient aussi `ECTS_AURION` : les crédits de chaque cours relevés sur Aurion (« Mes cours »), par code. À chaque connexion, le site applique ces crédits aux matières reconnues de **tous les comptes** (par le code Aurion des notes importées, le nom du modèle ou l'intitulé Aurion) et affiche un bandeau d'information en haut de page. Pour changer un crédit, modifie `ECTS_AURION` ; pour réafficher le bandeau, change aussi sa `version`.
