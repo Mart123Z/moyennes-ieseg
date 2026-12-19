@@ -49,7 +49,7 @@ Les données du modèle sont dans `templates.js` : pour corriger une pondératio
 
 Les onglets S1 et S2 séparent les matières : moyenne générale, graphiques, template, import Aurion et PDF ne concernent que le semestre affiché. Une matière se déplace d'un semestre à l'autre avec le crayon (« Modifier la matière »).
 Le semestre est porté par le champ `position` de la matière (S1 : 0 à 999, S2 : 1000 à 1999), donc **aucune règle Firestore à changer**. SAiM lit ce même repère.
-Le template S2 liste les matières et leurs crédits ; les évaluations (`evals`) sont à remplir dans `templates.js` quand elles seront connues, ainsi que le code Aurion de l'espagnol.
+Le template S2 liste les matières et leurs crédits ; les évaluations (`evals`) sont à remplir dans `templates.js` quand elles seront connues, ainsi que le code Aurion de l'espagnol. Une matière déjà ajoutée sans évaluation peut être complétée en rouvrant le template ; une matière qui a déjà des évaluations n'est jamais modifiée.
 
 ## Crédits ECTS officiels (Aurion)
 

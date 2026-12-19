@@ -95,7 +95,7 @@ window.SEMESTER_TEMPLATES = [
   {
     id: 'pge-ba1-s2-2026', sem: 2,
     name: 'PGE Bachelor 1 — Semestre 2 (2026-2027)',
-    note: "Matières et crédits ECTS relevés sur Aurion (Mes cours). Les évaluations et leurs pondérations seront ajoutées plus tard. Décoche les matières que tu ne suis pas.",
+    note: "Matières et crédits ECTS relevés sur Aurion (Mes cours). Les évaluations et leurs pondérations sont ajoutées au fur et à mesure. Décoche les matières que tu ne suis pas.",
     subjects: [
       { name: 'Project Management', code: '1807', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Quantitative Methods for Economics and Finance', code: '3297', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
@@ -111,7 +111,11 @@ window.SEMESTER_TEMPLATES = [
       { name: 'LV1 – Espagnol', ects: null, ectsProvisoire: 2, source: 'Pas encore sur Aurion au 18/12/2026 : 2 ECTS supposés, comme au S1 (total du S2 : 30)', evals: [] },
       { name: 'LV2 – Chinois', code: '3481', ects: 0, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Academic & Professional Toolbox 2', code: '4044', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'Advanced Excel', code: '1803', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Advanced Excel', code: '1803', ects: 1,
+        source: 'Page du cours Advanced Excel sur mycourses, « Small tests » (4 × 0,5 pt + 18 pts sur 20)',
+        evals: [['Small test 1', 2.5], ['Small test 2', 2.5], ['Small test 3', 2.5], ['Small test 4', 2.5], ['Examen final Excel', 90]]
+      },
       { name: 'Robust and Fake Statistics in Business', code: '3525', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Introduction to Web Development', code: '1810', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] }
     ]

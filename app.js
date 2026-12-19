@@ -892,14 +892,16 @@
   function openTemplate() {
     const sem = state.sem, tpl = tplOf(sem);
     if (!tpl) return toast('Aucun modèle disponible.');
-    const have = new Set(mine(sem).map(s => s.name.trim().toLowerCase()));
+    // Matière déjà ajoutée mais encore sans évaluation : le modèle peut la compléter (jamais si elle a déjà des évaluations)
+    const own = new Map(mine(sem).map(s => [s.name.trim().toLowerCase(), s]));
+    const toFill = m => { const s = own.get(m.name.toLowerCase()); return s && !s.grades.length && m.evals.length ? s : null; };
     const rows = tpl.subjects.map((m, i) => {
-      const exists = have.has(m.name.toLowerCase());
+      const exists = own.has(m.name.toLowerCase()), fill = toFill(m);
       const ects = m.ects ?? m.ectsProvisoire;
       const evals = m.evals.length ? m.evals.map(e => `${esc(e[0])} (${fmtP(e[1])} %)`).join(' · ') : 'Évaluations à compléter';
-      return `<li class="tpl-item${exists ? ' done' : ''}">
-        <label class="tpl-check"><input type="checkbox" data-i="${i}" ${exists ? 'disabled' : 'checked'}>
-          <span><strong>${esc(m.name)}</strong>${m.code ? ` <span class="muted">${esc(m.code)}</span>` : ''}${exists ? ' <span class="muted">— déjà ajoutée</span>' : ''}
+      return `<li class="tpl-item${exists && !fill ? ' done' : ''}">
+        <label class="tpl-check"><input type="checkbox" data-i="${i}" ${exists && !fill ? 'disabled' : 'checked'}>
+          <span><strong>${esc(m.name)}</strong>${m.code ? ` <span class="muted">${esc(m.code)}</span>` : ''}${fill ? ' <span class="muted">— déjà ajoutée, évaluations à ajouter</span>' : exists ? ' <span class="muted">— déjà ajoutée</span>' : ''}
           <small>${evals}</small></span></label>
         <label class="tpl-ects">ECTS<input data-e="${i}" inputmode="decimal" value="${ects}" ${exists ? 'disabled' : ''}>
           ${m.ects == null ? '<em>à confirmer</em>' : '<em class="ok">confirmé</em>'}</label>
@@ -907,7 +909,7 @@
     }).join('');
     $('#dlg').classList.add('wide');
     return dialog({
-      title: tpl.name, ok: 'Ajouter les matières',
+      title: tpl.name, ok: tpl.subjects.some(m => !own.has(m.name.toLowerCase())) ? 'Ajouter les matières' : 'Ajouter les évaluations',
       html: `<p>${esc(tpl.note)}</p><ul class="tpl">${rows}</ul>
              <p class="muted small">Les évaluations sont créées sans note (« à venir ») : clique dessus pour saisir ta note dès que tu la reçois.</p>`,
       read: async () => {
@@ -915,15 +917,20 @@
         if (!picks.length) throw new Error('Sélectionne au moins une matière.');
         const items = picks.map(i => {
           const m = tpl.subjects[i];
-          const data = checkSubject(m.name, parseNum(document.querySelector(`.tpl input[data-e="${i}"]`).value));
+          const subject = toFill(m);
+          const data = subject ? null : checkSubject(m.name, parseNum(document.querySelector(`.tpl input[data-e="${i}"]`).value));
           const grades = m.evals.map(([label, weight]) => ({ id: newId(), label, value: null, weight }));
-          return { data, grades };
+          return { data, grades, subject };
         });
         let n = 0;
-        for (const it of items) { state.subjects.push(await store.addSubject(it.data, it.grades, sem)); n++; }
+        for (const it of items) {
+          if (it.subject) { await store.saveGrades(it.subject, it.grades); it.subject.grades = it.grades; }
+          else state.subjects.push(await store.addSubject(it.data, it.grades, sem));
+          n++;
+        }
         return n;
       }
-    }).then(n => { $('#dlg').classList.remove('wide'); if (n) { render(); toast(`${n} matière${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`); } });
+    }).then(n => { $('#dlg').classList.remove('wide'); if (n) { render(); toast(`${n} matière${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''} ou complétée${n > 1 ? 's' : ''}`); } });
   }
   $('#btn-template').addEventListener('click', openTemplate);
   $('#empty-template').addEventListener('click', openTemplate);
