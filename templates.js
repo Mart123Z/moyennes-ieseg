@@ -102,7 +102,11 @@ window.SEMESTER_TEMPLATES = [
       { name: 'Quantitative Methods for Economics and Finance', code: '3297', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Financial Accounting Fundamentals', code: '3299', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Inferential Statistics', code: '4043', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'Algorithmic Thinking and Programming Structures', code: '3298', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Algorithmic Thinking and Programming Structures', code: '3298', ects: 2,
+        source: 'Présentation du cours 2026-2027 (les deux examens sont sur papier)',
+        evals: [['Examen partiel (sur papier)', 30, 'MIDT'], ['Examen final (sur papier)', 70]]
+      },
       { name: 'Responsabilité juridique', code: '1808', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Sociologie', code: '1727', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Créativité', code: '1809', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
