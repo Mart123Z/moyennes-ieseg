@@ -58,6 +58,7 @@ Le template S2 liste les matières et leurs crédits ; les évaluations (`evals`
 ## Import Aurion
 
 Bouton **Importer les notes Aurion en CSV S1** (onglet S1) ou **S2** (onglet S2) : dans Aurion, « Mes notes aux épreuves » → export CSV, puis choisir le fichier. Seules les notes du semestre affiché sont importées.
+**Petits tests regroupés** : si une matière a `regroupe` dans `templates.js` (ex. Advanced Excel, 4 small tests à 2,5 %), l'import reconnaît aussi une note unique au poids total (10 %) : elle est recopiée sur chaque test avec la mention « (moyenne) ». Si les notes test par test sont déjà là et donnent la même moyenne, elles sont gardées.
 Le site reconnaît chaque matière par son code (ex. `1728`) et chaque épreuve par sa clé (ex. `CONT1`). On peut réimporter un nouvel export à tout moment : les notes existantes sont mises à jour, rien n'est ajouté en double. Les valeurs non numériques (ABS…) sont ignorées.
 
 ## Évolution de la moyenne

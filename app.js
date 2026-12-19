@@ -494,7 +494,7 @@
     const st = stats(s);
     const over = st.planned > 100.001;
     const rows = s.grades.map((g, i) => `<tr${isGraded(g) ? '' : ' class="todo"'}>
-        <td class="lbl"><span class="dot" style="background:${col(i)}"></span>${esc(g.label)}</td>
+        <td class="lbl"><span class="dot" style="background:${col(i)}"></span>${esc(g.label)}${g.avg ? ' <span class="muted small" title="Aurion a donné une seule note pour tous les tests : leur moyenne">(moyenne)</span>' : ''}</td>
         <td class="n">${isGraded(g) ? fmt(g.value) : ro ? '<span class="pill ro">à venir</span>' : `<button class="pill" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}">à venir</button>`}</td><td class="n">${fmtP(g.weight)} %</td>
         ${ro ? '' : `<td class="act"><button class="icon-btn" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Modifier ${esc(g.label)}">${ICON.edit}</button><button class="icon-btn" data-act="del-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Supprimer ${esc(g.label)}">${ICON.del}</button></td>`}
       </tr>`).join('');
@@ -779,6 +779,7 @@
             const data = checkGrade($('#d-label').value, raw === '' ? null : parseNum(raw), parseNum($('#d-w').value), true);
             const date = data.value === null ? null : (validDate($('#d-date').value) || todayISO());
             const grades = s.grades.map(x => x === g ? { ...g, ...data, date } : x);
+            if (data.value !== g.value) delete grades[s.grades.indexOf(g)].avg;
             await store.saveGrades(s, grades);
             s.grades = grades;
             return true;
@@ -1020,6 +1021,36 @@
     for (const t of window.SEMESTER_TEMPLATES || []) { const m = t.subjects.find(x => x.code === code); if (m) return m; }
     return null;
   }
+  // Petits tests regroupés : Aurion peut donner une seule note (la moyenne, au poids total du groupe) au lieu d'une note par test.
+  // La liste garde une ligne par test ; la moyenne est alors recopiée sur chacune (avg), ce qui donne le même résultat.
+  // Renvoie { g } (ligne à remplir), { change } (groupe déjà traité) ou null (import habituel).
+  function matchGroup(entry, r, importDate) {
+    const tpl = entry.tpl; if (!tpl || !tpl.regroupe) return null;
+    const G = entry.grades, defs = tpl.evals.filter(e => e[0].startsWith(tpl.regroupe));
+    const near = (a, b, d = 0.05) => Math.abs(a - b) <= d, total = defs.reduce((a, e) => a + e[1], 0);
+    const find = e => G.find(x => norm(x.label) === norm(e[0]));
+    if (near(r.weight, total)) {
+      const other = G.find(x => x.src === r.src && near(x.weight, total))
+        || G.find(x => !x.src && near(x.weight, total) && norm(x.label).includes('test'));
+      if (other) return { g: other };   // l'étudiant suit déjà ses tests sur une seule ligne
+      if (!G.length) tpl.evals.forEach(([label, weight]) => G.push({ id: newId(), label, value: null, weight }));
+      const list = defs.map(e => { let g = find(e); if (!g) { g = { id: newId(), label: e[0], value: null, weight: e[1] }; G.push(g); } return g; });
+      const label = `Moyenne des ${list.length} tests (${defs[0][0]} à ${list.length})`;
+      const full = list.every(isGraded), mean = full ? list.reduce((a, g) => a + g.value, 0) / list.length : null;
+      // Notes déjà connues test par test et même moyenne : on garde le détail
+      if (full && near(mean, r.value, list.every(g => g.avg) ? 0.001 : 0.05)) return { change: { entry, r, action: 'same', old: mean, label } };
+      const action = list.some(isGraded) ? 'update' : 'new';
+      list.forEach(g => Object.assign(g, { value: r.value, src: r.src, date: importDate, avg: true }));
+      return { change: { entry, r, action, old: mean, label } };
+    }
+    if (near(r.weight, defs[0][1], 0.01)) {
+      const open = defs.map(find).filter(x => x && (!x.src || x.avg || x.src === r.src));
+      const num = (/(\d+)\s*$/.exec(r.evalLabel) || /(\d+)$/.exec(r.key) || [])[1];
+      const g = open.find(x => x.src === r.src && !x.avg) || open.find(x => num && x.label.endsWith(' ' + num)) || open.find(x => !isGraded(x)) || open.find(x => x.avg);
+      return g ? { g } : null;
+    }
+    return null;
+  }
   // Construit le plan d'import sans rien enregistrer
   function planImport(rows, sem) {
     const inSem = mine(sem);
@@ -1043,7 +1074,9 @@
         work.set(r.course, entry);
       }
       const G = entry.grades;
-      let g = G.find(x => x.src === r.src);
+      const grouped = matchGroup(entry, r, importDate);
+      if (grouped && grouped.change) { changes.push(grouped.change); continue; }
+      let g = grouped ? grouped.g : G.find(x => x.src === r.src);
       if (!g && entry.tpl) {
         const te = entry.tpl.evals.find(e => e[2] === r.key);
         if (te) g = G.find(x => !x.src && norm(x.label) === norm(te[0]));
@@ -1060,6 +1093,7 @@
         changes.push({ entry, r, action, old: g.value, label: g.label });
         if (action !== 'same') g.date = importDate;
         Object.assign(g, { value: r.value, weight: r.weight, src: r.src });
+        delete g.avg;
       } else {
         G.push({ id: newId(), label: r.evalLabel, value: r.value, weight: r.weight, src: r.src, date: importDate });
         changes.push({ entry, r, action: 'new', old: null, label: r.evalLabel });
@@ -1094,7 +1128,7 @@
     const count = k => plan.changes.filter(c => c.action === k).length;
     const groups = plan.entries.map((e, i) => {
       const lines = plan.changes.filter(c => c.entry === e).map(c => `<tr class="${c.action}"><td>${esc(c.label)}</td><td class="n">${fmt(c.r.value)}</td><td class="n">${fmtP(c.r.weight)} %</td>
-        <td>${label[c.action]}${c.action === 'update' ? ` <span class="muted">(${fmt(c.old)})</span>` : ''}</td></tr>`).join('');
+        <td>${label[c.action]}${c.action === 'update' && c.old != null ? ` <span class="muted">(${fmt(c.old)})</span>` : ''}</td></tr>`).join('');
       return `<li><div class="imp-h"><strong>${esc(e.subject.name)}</strong>${e.isNew ? `<span class="tag">nouvelle matière</span>
         <label class="imp-ects">ECTS <input data-n="${i}" inputmode="decimal" value="${e.subject.credits}"></label>` : ''}</div>
         <table class="imp-t"><tbody>${lines}</tbody></table></li>`;

@@ -1,6 +1,7 @@
 // Modèles de semestre (matières, crédits ECTS et pondérations des évaluations).
 // "ects: null" = crédits non trouvés dans les documents : une valeur provisoire (ectsProvisoire) est utilisée
 // et l'étudiant est invité à la corriger. Les notes sont créées vides ("à venir").
+// « regroupe » (optionnel) : début du nom des évaluations qu'Aurion peut publier en une seule note moyenne (poids = total du groupe).
 // 3e valeur d'une évaluation (optionnelle) = clé de l'épreuve dans l'export Aurion (ex. MIDT, MCQ1, CONT2).
 window.SEMESTER_TEMPLATES = [
   {
@@ -112,7 +113,7 @@ window.SEMESTER_TEMPLATES = [
       { name: 'LV2 – Chinois', code: '3481', ects: 0, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Academic & Professional Toolbox 2', code: '4044', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       {
-        name: 'Advanced Excel', code: '1803', ects: 1,
+        name: 'Advanced Excel', code: '1803', ects: 1, regroupe: 'Small test',
         source: 'Page du cours Advanced Excel sur mycourses, « Small tests » (4 × 0,5 pt + 18 pts sur 20)',
         evals: [['Small test 1', 2.5], ['Small test 2', 2.5], ['Small test 3', 2.5], ['Small test 4', 2.5], ['Examen final Excel', 90]]
       },
