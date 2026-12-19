@@ -1061,28 +1061,27 @@
     return { entries: [...work.values()], changes };
   }
 
+  // Le semestre importé est toujours celui de l'onglet affiché
   async function openImport() {
-    const sems = ['S1', 'S2'];
+    const sem = state.sem, S = 'S' + sem, O = sem === 1 ? 'S2' : 'S1';
     const parsed = await dialog({
-      title: 'Importer mes notes depuis Aurion',
+      title: `Importer les notes Aurion en CSV – ${S}`,
       ok: 'Analyser le fichier',
       html: `<p>Dans Aurion : <strong>Ma scolarité → Cours → Mes notes aux épreuves – année courante</strong>, puis <strong>Exporter → CSV pour Microsoft Excel</strong>. Choisis ensuite ce fichier ici. Tu peux réimporter un nouvel export à chaque nouvelle note : rien n'est ajouté en double.</p>
         <button type="button" class="link tuto-link" data-tuto>▶ Voir le tutoriel vidéo (1 min)</button>
-        <label class="field">Semestre<select id="imp-sem">${sems.map(x => `<option value="${x}"${x === 'S' + state.sem ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+        <p class="muted small">Seules les notes du <strong>${S}</strong> seront ajoutées, même si le fichier contient toute l'année. Pour le ${O}, passe d'abord sur l'onglet ${O}.</p>
         <label class="field">Fichier exporté d'Aurion <small>(même si son nom ne finit pas par .csv)</small><input id="imp-file" type="file"></label>`,
       read: async () => {
         const f = $('#imp-file').files[0];
         if (!f) throw new Error('Choisis le fichier CSV exporté depuis Aurion.');
         if (f.size > 2e6) throw new Error('Fichier trop volumineux.');
         const { rows, skipped } = parseAurion(decodeFile(await f.arrayBuffer()));
-        const sem = $('#imp-sem').value;
-        const keep = rows.filter(r => r.sem === sem || r.sem === '');
-        if (!keep.length) throw new Error(`Aucune note du ${sem} dans ce fichier.`);
-        return { rows: keep, skipped, sem, other: rows.length - keep.length, annual: [...new Set(keep.filter(r => r.sem === '').map(r => r.courseName))] };
+        const keep = rows.filter(r => r.sem === S || r.sem === '');
+        if (!keep.length) throw new Error(`Aucune note du ${S} dans ce fichier.${rows.some(r => r.sem === O) ? ` Il contient des notes du ${O} : importe-les depuis l'onglet ${O}.` : ''}`);
+        return { rows: keep, skipped, sem: S, other: rows.length - keep.length, annual: [...new Set(keep.filter(r => r.sem === '').map(r => r.courseName))] };
       }
     });
     if (!parsed) return;
-    const sem = Number(parsed.sem.slice(1));
     const plan = planImport(parsed.rows, sem);
     const label = { new: 'nouvelle', update: 'mise à jour', same: 'inchangée' };
     const count = k => plan.changes.filter(c => c.action === k).length;

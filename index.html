@@ -124,8 +124,8 @@
 
     <section class="band">
       <form class="add-subject" id="add-subject" novalidate>
-        <div class="add-head"><h2>Ajouter une matière</h2>
-          <div class="add-actions"><button type="button" class="btn ghost" id="btn-import">Importer depuis Aurion (CSV)</button>
+        <div class="add-head"><h2>Ajouter une matière au <span data-semlab>S1</span></h2>
+          <div class="add-actions"><button type="button" class="btn ghost" id="btn-import">Importer les notes Aurion en CSV <span data-semlab>S1</span></button>
           <button type="button" class="btn ghost" id="btn-template">Template <span data-semlab>S1</span> (Bachelor 1)</button></div></div>
         <div class="row">
           <label class="field grow">Nom de la matière
@@ -144,7 +144,7 @@
         <p><strong>Aucune matière pour l'instant.</strong></p>
         <p>Ajoute ta première matière ci-dessus, puis tes notes avec leur pourcentage (ex. Partiel 40 %, Contrôle continu 30 %…).</p>
         <p>En 1re année du PGE ? Charge directement toutes les matières du <span data-semlab>S1</span> avec leurs crédits ECTS :</p>
-        <div class="empty-actions"><button type="button" class="btn primary" id="empty-import">Importer mes notes Aurion</button>
+        <div class="empty-actions"><button type="button" class="btn primary" id="empty-import">Importer les notes Aurion en CSV <span data-semlab>S1</span></button>
         <button type="button" class="btn ghost" data-tuto>▶ Voir le tutoriel (1 min)</button>
         <button type="button" class="btn ghost" id="empty-template">Utiliser le template <span data-semlab>S1</span></button></div>
       </div>
@@ -184,6 +184,6 @@
   <script src="vendor/firebase.js"></script>
   <script src="firebase-config.js?v=2"></script>
   <script src="templates.js?v=3"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
