@@ -112,7 +112,14 @@ window.SEMESTER_TEMPLATES = [
       { name: 'Créativité', code: '1809', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Diversité', code: '1811', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Projet solidaire (projet interdisciplinaire)', code: '1729', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'English for Business S2', code: '1731', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'English for Business S2', code: '1731', ects: 2,
+        source: 'English for Business S2 1731 – Course Content & Weightings (mycourses)',
+        evals: [
+          ['Participation', 10, 'PARTN'], ['Grammar test 1', 8, 'EXERC1'], ['Grammar test 2', 8, 'EXERC2'], ['Grammar test 3', 8, 'EXERC3'],
+          ['Final exam', 30, 'ENDT'], ['CONT1 – Individual product pitch video', 15, 'CONT1'], ['CONT2 – Group product launch and promotion proposal', 21, 'CONT2']
+        ]
+      },
       { name: 'LV1 – Espagnol', ects: null, ectsProvisoire: 2, source: 'Pas encore sur Aurion au 18/12/2026 : 2 ECTS supposés, comme au S1 (total du S2 : 30)', evals: [] },
       { name: 'LV2 – Chinois', code: '3481', ects: 0, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Academic & Professional Toolbox 2', code: '4044', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
