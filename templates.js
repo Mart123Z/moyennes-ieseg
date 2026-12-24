@@ -110,7 +110,11 @@ window.SEMESTER_TEMPLATES = [
       { name: 'Responsabilité juridique', code: '1808', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Sociologie', code: '1727', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Créativité', code: '1809', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'Diversité', code: '1811', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Diversité', code: '1811', ects: 2,
+        source: 'Syllabus étudiant 2026-2027 (ITC_1811)',
+        evals: [['Contrôle continu (4 avatars culturels)', 20], ['Projet de groupe (COF SWOT)', 40], ['Examen final (QCM + dissertation)', 40]]
+      },
       { name: 'Projet solidaire (projet interdisciplinaire)', code: '1729', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       {
         name: 'English for Business S2', code: '1731', ects: 2,
