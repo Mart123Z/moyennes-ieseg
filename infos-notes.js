@@ -40,7 +40,7 @@ window.INFOS_NOTES = {
     source: 'Page du cours 2026-2027 (MyCourses)',
     confirmer: "Les diapositives d'introduction annoncent un QCM au partiel, mais pas la page du cours. Le programme exact du partiel et la présence d'un formulaire ne sont pas précisés.",
     blocs: [
-      ['Examens', ['Partiel en mars, puis examen final.', 'Les deux sont sur papier, sans ordinateur.', 'La partie 3.b (proportion) est à apprendre seul.']],
+      ['Examens', ['Partiel en mars, puis examen final.', 'Les deux sont sur papier, sans ordinateur : questions ouvertes et exercices.', 'La partie 3.b (proportion) est à apprendre seul.']],
       ['Travail en cours', ["Les exercices sont vérifiés au début de certaines séances. Si le travail n'est pas fait, une exclusion est possible."]]
     ]
   },
