@@ -54,6 +54,27 @@ window.INFOS_NOTES = {
       ['Bon à savoir', ["Écrire ses propres classes est facultatif et n'est pas noté."]]
     ]
   },
+  // Responsabilité juridique
+  '1808': {
+    source: "Page du cours et sujets d'entraînement (MyCourses)",
+    confirmer: "Le programme exact du mid-term n'est pas précisé. Les consignes de rédaction et la règle du QCM viennent de sujets d'entraînement : relis celles de ton sujet le jour de l'examen.",
+    blocs: [
+      ['Mid-term', ['1 heure, au milieu du semestre.']],
+      ['Examen final', ['1 heure, en fin de semestre.']],
+      ['Pour les deux examens', [
+        'Un QCM, des questions courtes et une mise en situation (cas pratique).',
+        'Aucun document autorisé.',
+        "QCM : dans un sujet d'entraînement, une mauvaise réponse annule une bonne réponse. Vérifie la consigne avant de répondre au hasard."
+      ]],
+      ['Rédaction attendue', [
+        'Réponses courtes, avec des tirets et sans remplissage.',
+        'Souligne les mots-clés.',
+        'Respecte le nombre de lignes indiqué.'
+      ]],
+      ['Participation', ['Certains enseignants donnent un point bonus pour la participation : demande au tien.']],
+      ['Rattrapage', ['Des questions de connaissances sur tout le semestre, avec des réponses complètes attendues.']]
+    ]
+  },
   // Diversité
   '1811': {
     source: 'Syllabus étudiant 2026-2027 (ITC_1811)',

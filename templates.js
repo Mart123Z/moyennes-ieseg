@@ -119,7 +119,11 @@ window.SEMESTER_TEMPLATES = [
         source: 'Présentation du cours 2026-2027 (les deux examens sont sur papier)',
         evals: [['Examen partiel (sur papier)', 30, 'MIDT'], ['Examen final (sur papier)', 70]]
       },
-      { name: 'Responsabilité juridique', code: '1808', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Responsabilité juridique', code: '1808', ects: 2,
+        source: 'Page du cours sur mycourses (mid-term 30 %, examen final 70 %)',
+        evals: [['Mid-term (mi-semestre)', 30, 'MIDT'], ['Examen final', 70]]
+      },
       { name: 'Sociologie', code: '1727', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Créativité', code: '1809', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       {
