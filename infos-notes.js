@@ -86,7 +86,12 @@ window.INFOS_NOTES = {
       ]],
       ['CONT1 : vidéo individuelle de pitch produit', [
         'Évalue le Module 2.',
-        { bareme: [['Grammaire et vocabulaire', 5], ['Organisation du discours', 5], ['Prononciation', 5], ['Communication', 5]] },
+        { bareme: [
+          ['Grammaire et vocabulaire : formes correctes, mots adaptés', 5],
+          ['Organisation du discours : contenu, organisation, mots de liaison', 5],
+          ['Prononciation : terminaisons -s et -ed, accent des mots et des phrases, intonation, facile à comprendre', 5],
+          ['Communication : persuasion, énergie, langage corporel, diapos, qualité et éclairage de la vidéo, ne pas lire', 5]
+        ] },
         "À déposer sur MyCourses, jamais par e-mail. Il faut avoir regardé les vidéos de MyCourses pour pouvoir déposer.",
         "Jusqu'à 48 h de retard : note divisée par deux. Au-delà : 0."
       ]],
