@@ -16,7 +16,8 @@
   const ICON = {
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+    com: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4Z"/><path d="M8 9h8"/><path d="M8 12h5"/></svg>'
   };
 
   function toast(msg) {
@@ -494,11 +495,16 @@
     const ro = !!state.viewer;
     const st = stats(s);
     const over = st.planned > 100.001;
+    // Appréciation de l'enseignant (import Aurion) : logo à côté de la note, texte déplié sous la ligne
+    const hasCom = g => !!g.com && isGraded(g);
+    const comId = g => `com-${s.id}-${g.id}`;
+    const comBtn = g => hasCom(g) ? `<button type="button" class="icon-btn com-btn" data-com="${esc(comId(g))}" aria-expanded="false" aria-controls="${esc(comId(g))}" title="Appréciation de l'enseignant" aria-label="Appréciation de l'enseignant : ${esc(g.label)}">${ICON.com}</button>` : '';
+    const comRow = g => hasCom(g) ? `<tr class="com-row" id="${esc(comId(g))}" hidden><td colspan="${ro ? 3 : 4}"><div class="com"><p>${esc(g.com)}</p>${g.prof ? `<small>${esc(g.prof)}</small>` : ''}</div></td></tr>` : '';
     const rows = s.grades.map((g, i) => `<tr${isGraded(g) ? '' : ' class="todo"'}>
         <td class="lbl"><span class="dot" style="background:${col(i)}"></span>${esc(g.label)}${g.avg ? ' <span class="muted small" title="Aurion a donné une seule note pour tous les tests : leur moyenne">(moyenne)</span>' : ''}</td>
-        <td class="n">${isGraded(g) ? fmt(g.value) : ro ? '<span class="pill ro">à venir</span>' : `<button class="pill" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}">à venir</button>`}</td><td class="n">${fmtP(g.weight)} %</td>
+        <td class="n">${comBtn(g)}${isGraded(g) ? fmt(g.value) : ro ? '<span class="pill ro">à venir</span>' : `<button class="pill" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}">à venir</button>`}</td><td class="n">${fmtP(g.weight)} %</td>
         ${ro ? '' : `<td class="act"><button class="icon-btn" data-act="edit-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Modifier ${esc(g.label)}">${ICON.edit}</button><button class="icon-btn" data-act="del-grade" data-s="${s.id}" data-g="${g.id}" aria-label="Supprimer ${esc(g.label)}">${ICON.del}</button></td>`}
-      </tr>`).join('');
+      </tr>${comRow(g)}`).join('');
     return `<article class="card" data-id="${s.id}">
       <div class="card-head">
         <div><h3>${esc(s.name)}</h3><div class="sub">${fmtP(s.credits)} crédit${s.credits > 1 ? 's' : ''} ECTS · ${st.nGraded}/${s.grades.length} note${s.grades.length > 1 ? 's' : ''}</div>
@@ -739,6 +745,14 @@
       render(); toast('Note ajoutée');
       document.querySelector(`.card[data-id="${s.id}"] input[name=label]`)?.focus();
     } catch (err) { toast(err.message); }
+  });
+
+  // Afficher ou masquer une appréciation (aussi pour les comptes parents)
+  $('#cards').addEventListener('click', e => {
+    const b = e.target.closest('[data-com]'); if (!b) return;
+    const row = document.getElementById(b.dataset.com); if (!row) return;
+    row.hidden = !row.hidden;
+    b.setAttribute('aria-expanded', String(!row.hidden));
   });
 
   $('#cards').addEventListener('click', async e => {
@@ -982,12 +996,33 @@
   const prettyCourse = t => { const x = fixText(t).replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase().replace(/[a-z0-9]+/g, w => ACCENTS[w] || w).replace(/\bba s(\d)\b/g, 'BA S$1').replace(/\b(i{1,3})$/, m => m.toUpperCase()); return x.charAt(0).toUpperCase() + x.slice(1); };
   // Cours sans semestre dans son code (ex. chinois) : le semestre vient de la liste Aurion de templates.js
   const semByCode = code => { const c = ((window.ECTS_AURION || {}).courses || []).find(x => x.code === code); return c ? 'S' + (c.sem || 1) : ''; };
+  // Découpe une ligne en colonnes ; une colonne entre guillemets peut contenir des points-virgules
+  const splitCsv = line => [...(';' + line).matchAll(/;(?:\s*"((?:[^"]|"")*)"\s*(?=;|$)|([^;]*))/g)]
+    .map(m => (m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]).trim());
+  // Une appréciation peut contenir des retours à la ligne : la suite est rattachée à la ligne incomplète qui précède
+  function csvRecords(lines, nCols) {
+    const out = [];
+    for (const l of lines) {
+      const isRow = /^[^;]*;[^;]*;[^;]*;[^;]*_[^;]*;/.test(l), last = out.length - 1;
+      const open = last >= 0 && (splitCsv(out[last]).length < nCols || /;\s*"(?:[^"]|"")*$/.test(out[last]));
+      if (!isRow && open) out[last] += '\n' + l;
+      else out.push(l);
+    }
+    return out;
+  }
   function parseAurion(text) {
     const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
     if (!lines.length || !/^"?note"?;/i.test(lines[0].trim())) throw new Error("Ce fichier ne ressemble pas à l'export Aurion « Mes notes aux épreuves » (CSV).");
     const rows = [], skipped = [];
-    for (const line of lines.slice(1)) {
-      const c = line.split(';').map(x => x.trim().replace(/^"(.*)"$/, '$1'));
+    const head = splitCsv(lines[0]).map(h => norm(fixText(h)));
+    const iCom = head.findIndex(h => h.startsWith('appreciation')), iProf = head.findIndex(h => h.startsWith('intervenant'));
+    for (const line of csvRecords(lines.slice(1), head.length)) {
+      const c = splitCsv(line);
+      // Colonnes en trop : l'appréciation contient des points-virgules
+      const extra = iCom < 0 ? 0 : Math.max(0, c.length - head.length);
+      // undefined = export sans colonne « Appréciation » : celles déjà enregistrées ne sont pas touchées
+      const com = iCom < 0 ? undefined : fixText(c.slice(iCom, iCom + extra + 1).join(' ; ')).trim().slice(0, 2000);
+      const prof = iProf < 0 ? '' : fixText(c[iProf + (iProf > iCom ? extra : 0)] || '').slice(0, 200);
       const [noteS, coefS, , code, libelle = ''] = c;
       if (!code) continue;
       const parts = code.split('_');
@@ -1002,7 +1037,7 @@
       if (!Number.isFinite(value) || value < 0 || value > 20 || !Number.isFinite(weight) || weight <= 0 || weight > 100) {
         skipped.push(`${courseName} – ${evalLabel} (${noteS.trim() || 'sans note'})`); continue;
       }
-      rows.push({ sem, course, key, src: `${course}_${key}`, courseName, evalLabel, value: round2(value), weight: round2(weight) });
+      rows.push({ sem, course, key, src: `${course}_${key}`, courseName, evalLabel, value: round2(value), weight: round2(weight), com, prof });
     }
     return { rows, skipped };
   }
@@ -1047,6 +1082,14 @@
     for (const t of window.SEMESTER_TEMPLATES || []) { const m = t.subjects.find(x => x.code === code); if (m) return m; }
     return null;
   }
+  // Recopie l'appréciation de l'export sur la note ; renvoie true si elle a changé
+  function applyCom(g, r) {
+    if (r.com === undefined) return false;
+    const old = g.com || '';
+    delete g.com; delete g.prof;
+    if (r.com) { g.com = r.com; if (r.prof) g.prof = r.prof; }
+    return old !== r.com;
+  }
   // Petits tests regroupés : Aurion peut donner une seule note (la moyenne, au poids total du groupe) au lieu d'une note par test.
   // La liste garde une ligne par test ; la moyenne est alors recopiée sur chacune (avg), ce qui donne le même résultat.
   // Renvoie { g } (ligne à remplir), { change } (groupe déjà traité) ou null (import habituel).
@@ -1064,9 +1107,14 @@
       const label = `Moyenne des ${list.length} tests (${defs[0][0]} à ${list.length})`;
       const full = list.every(isGraded), mean = full ? list.reduce((a, g) => a + g.value, 0) / list.length : null;
       // Notes déjà connues test par test et même moyenne : on garde le détail
-      if (full && near(mean, r.value, list.every(g => g.avg) ? 0.001 : 0.05)) return { change: { entry, r, action: 'same', old: mean, label } };
+      if (full && near(mean, r.value, list.every(g => g.avg) ? 0.001 : 0.05)) {
+        // Une appréciation propre à un test n'est jamais remplacée par celle de la moyenne
+        const to = list.every(g => g.avg) ? list : r.com ? list.filter(g => !g.com) : [];
+        const changed = to.map(g => applyCom(g, r)).some(Boolean);
+        return { change: { entry, r, action: changed ? 'comment' : 'same', old: mean, label } };
+      }
       const action = list.some(isGraded) ? 'update' : 'new';
-      list.forEach(g => Object.assign(g, { value: r.value, src: r.src, date: importDate, avg: true }));
+      list.forEach(g => { Object.assign(g, { value: r.value, src: r.src, date: importDate, avg: true }); applyCom(g, r); });
       return { change: { entry, r, action, old: mean, label } };
     }
     if (near(r.weight, defs[0][1], 0.01)) {
@@ -1116,12 +1164,16 @@
       let action;
       if (g) {
         action = g.value == null ? 'new' : (g.value === r.value && g.weight === r.weight ? 'same' : 'update');
-        changes.push({ entry, r, action, old: g.value, label: g.label });
-        if (action !== 'same') g.date = importDate;
+        const old = g.value;
+        if (applyCom(g, r) && action === 'same') action = 'comment';   // même note : sa date ne change pas
+        changes.push({ entry, r, action, old, label: g.label });
+        if (action === 'new' || action === 'update') g.date = importDate;
         Object.assign(g, { value: r.value, weight: r.weight, src: r.src });
         delete g.avg;
       } else {
-        G.push({ id: newId(), label: r.evalLabel, value: r.value, weight: r.weight, src: r.src, date: importDate });
+        g = { id: newId(), label: r.evalLabel, value: r.value, weight: r.weight, src: r.src, date: importDate };
+        applyCom(g, r);
+        G.push(g);
         changes.push({ entry, r, action: 'new', old: null, label: r.evalLabel });
       }
     }
@@ -1150,10 +1202,10 @@
     });
     if (!parsed) return;
     const plan = planImport(parsed.rows, sem);
-    const label = { new: 'nouvelle', update: 'mise à jour', same: 'inchangée' };
+    const label = { new: 'nouvelle', update: 'mise à jour', same: 'inchangée', comment: 'appréciation' };
     const count = k => plan.changes.filter(c => c.action === k).length;
     const groups = plan.entries.map((e, i) => {
-      const lines = plan.changes.filter(c => c.entry === e).map(c => `<tr class="${c.action}"><td>${esc(c.label)}</td><td class="n">${fmt(c.r.value)}</td><td class="n">${fmtP(c.r.weight)} %</td>
+      const lines = plan.changes.filter(c => c.entry === e).map(c => `<tr class="${c.action}"><td>${esc(c.label)}${c.r.com ? `<span class="imp-com" role="img" aria-label="avec appréciation" title="Avec appréciation">${ICON.com}</span>` : ''}</td><td class="n">${fmt(c.r.value)}</td><td class="n">${fmtP(c.r.weight)} %</td>
         <td>${label[c.action]}${c.action === 'update' && c.old != null ? ` <span class="muted">(${fmt(c.old)})</span>` : ''}</td></tr>`).join('');
       return `<li><div class="imp-h"><strong>${esc(e.subject.name)}</strong>${e.isNew ? `<span class="tag">nouvelle matière</span>
         <label class="imp-ects">ECTS <input data-n="${i}" inputmode="decimal" value="${e.subject.credits}"></label>` : ''}</div>
@@ -1162,8 +1214,8 @@
     $('#dlg').classList.add('wide');
     const n = await dialog({
       title: `Import Aurion – ${parsed.sem}`,
-      ok: count('new') + count('update') ? 'Enregistrer les notes' : 'Fermer',
-      html: `<p><strong>${count('new')}</strong> nouvelle(s) note(s), <strong>${count('update')}</strong> mise(s) à jour, ${count('same')} inchangée(s).</p>
+      ok: count('new') + count('update') + count('comment') ? 'Enregistrer les notes' : 'Fermer',
+      html: `<p><strong>${count('new')}</strong> nouvelle(s) note(s), <strong>${count('update')}</strong> mise(s) à jour, ${count('same')} inchangée(s).${count('comment') ? ` <strong>${count('comment')}</strong> appréciation(s) ajoutée(s) ou modifiée(s) sur des notes déjà importées.` : ''}</p>
         ${parsed.skipped.length ? `<p class="warn">Ignoré : ${parsed.skipped.map(esc).join(' · ')}</p>` : ''}
         ${parsed.other ? `<p class="muted small">${parsed.other} note(s) d'un autre semestre ignorée(s).</p>` : ''}
         ${parsed.annual.length ? `<p class="muted small">Cours sans semestre dans Aurion (cours annuel ou mutualisé), inclus ici : ${parsed.annual.map(esc).join(', ')}.</p>` : ''}

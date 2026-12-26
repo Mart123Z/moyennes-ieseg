@@ -338,3 +338,16 @@ body.viewer .add-subject,body.viewer #empty,body.viewer [data-tuto]{display:none
 .infos ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .infos .infos-grille{list-style:none;margin:4px 0 4px -20px}
 #dlg-body .infos-warn{padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px}
+
+/* Appréciations des enseignants (import Aurion) */
+.com-btn{width:32px;height:32px;margin-right:4px;vertical-align:middle;color:light-dark(#16324f,#7fb7d6)}
+.com-btn[aria-expanded=true]{background:var(--ice);color:var(--ink)}
+.com-row td{padding:2px 0 10px}
+.com{padding:10px 12px;border-radius:10px;background:var(--panel);font-size:14px;line-height:1.5}
+.com p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.com small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.imp-com{display:inline-block;margin-left:6px;vertical-align:-3px;color:light-dark(#16324f,#7fb7d6)}
+.imp-com svg{display:block;width:16px;height:16px}
+.imp-t tr.comment td:last-child{color:var(--ok);font-weight:600}
+/* Téléphone : boutons moins larges pour laisser la place au nom de l'évaluation */
+@media (max-width:600px){.com-btn{width:28px;margin-right:2px}td.act{width:64px}td.act .icon-btn{width:30px}}
