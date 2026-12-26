@@ -14,6 +14,7 @@
   const fmtP = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
   const parseNum = v => Number(String(v).replace(',', '.').trim());
   const ICON = {
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>',
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>'
   };
@@ -500,7 +501,8 @@
       </tr>`).join('');
     return `<article class="card" data-id="${s.id}">
       <div class="card-head">
-        <div><h3>${esc(s.name)}</h3><div class="sub">${fmtP(s.credits)} crédit${s.credits > 1 ? 's' : ''} ECTS · ${st.nGraded}/${s.grades.length} note${s.grades.length > 1 ? 's' : ''}</div></div>
+        <div><h3>${esc(s.name)}</h3><div class="sub">${fmtP(s.credits)} crédit${s.credits > 1 ? 's' : ''} ECTS · ${st.nGraded}/${s.grades.length} note${s.grades.length > 1 ? 's' : ''}</div>
+          ${infosOf(s) ? `<button type="button" class="infos-btn" data-infos="${s.id}" aria-haspopup="dialog" aria-label="Infos pratiques sur les notes de ${esc(s.name)}">${ICON.info}Infos pratiques</button>` : ''}</div>
         ${ro ? '' : `<div class="card-tools">
           <button class="icon-btn" data-act="edit-subject" data-s="${s.id}" aria-label="Modifier la matière">${ICON.edit}</button>
           <button class="icon-btn" data-act="del-subject" data-s="${s.id}" aria-label="Supprimer la matière">${ICON.del}</button>
@@ -795,6 +797,30 @@
         }
       }
     } catch (err) { toast(err.message); }
+  });
+
+  // ---------- Infos pratiques sur les notes (infos-notes.js) ----------
+  function infosOf(s) {
+    const code = officialCode(s);
+    return (code && (window.INFOS_NOTES || {})[code]) || null;
+  }
+  function openInfos(s) {
+    const x = infosOf(s); if (!x) return;
+    const ligne = l => typeof l === 'string' ? `<li>${esc(l)}</li>`
+      : `<li class="infos-grille"><table><tbody>${l.bareme.map(([c, p]) => `<tr><td>${esc(c)}</td><td class="n">${fmtP(p)} pts</td></tr>`).join('')}</tbody></table></li>`;
+    $('#dlg').classList.add('wide');
+    return dialog({
+      title: `Infos pratiques : ${s.name}`, ok: 'Fermer', cancel: false,
+      html: `<div class="infos" tabindex="0" autofocus>
+        ${x.confirmer ? `<p class="infos-warn"><strong>À confirmer.</strong> ${esc(x.confirmer)}</p>` : ''}
+        ${x.blocs.map(([t, ls]) => `<section><h4>${esc(t)}</h4><ul>${ls.map(ligne).join('')}</ul></section>`).join('')}
+        <p class="small">Source : ${esc(x.source)}.</p></div>`
+    }).then(() => $('#dlg').classList.remove('wide'));
+  }
+  // Consultation seule : ouvert aussi aux comptes parents
+  $('#cards').addEventListener('click', e => {
+    const b = e.target.closest('button[data-infos]'); if (!b) return;
+    const s = findSubject(b.dataset.infos); if (s) openInfos(s);
   });
 
   $('#target').addEventListener('input', () => {

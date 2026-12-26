@@ -55,6 +55,10 @@ Le template S2 liste les matières et leurs crédits ; les évaluations (`evals`
 
 `templates.js` contient aussi `ECTS_AURION` : les crédits de chaque cours relevés sur Aurion (« Mes cours »), par code. À chaque connexion, le site applique ces crédits aux matières reconnues de **tous les comptes** (par le code Aurion des notes importées, le nom du modèle ou l'intitulé Aurion) et affiche un bandeau d'information en haut de page. Pour changer un crédit, modifie `ECTS_AURION` ; pour réafficher le bandeau, change aussi sa `version`.
 
+## Infos pratiques sur les notes
+
+Le bouton **Infos pratiques** d'une matière affiche les critères de notation, les conditions d'examen et les règles de rendu relevés dans les supports. Il est aussi visible par les parents. Les textes sont dans `infos-notes.js`, rangés par code Aurion ; une matière sans entrée n'a pas de bouton. Après une modification, augmente `infos-notes.js?v=` dans `index.html`.
+
 ## Import Aurion
 
 Bouton **Importer les notes Aurion en CSV S1** (onglet S1) ou **S2** (onglet S2) : dans Aurion, « Mes notes aux épreuves » → export CSV, puis choisir le fichier. Seules les notes du semestre affiché sont importées.

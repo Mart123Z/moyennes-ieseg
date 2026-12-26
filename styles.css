@@ -326,3 +326,15 @@ body.viewer .add-subject,body.viewer #empty,body.viewer [data-tuto]{display:none
 .notice.legacy img{flex:none;border-radius:6px}
 .notice.legacy .btn{flex:none}
 @media (max-width:600px){.notice.legacy{flex-wrap:wrap}.notice.legacy p{flex-basis:calc(100% - 84px)}}
+
+/* Infos pratiques sur les notes */
+.infos-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:8px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:light-dark(#1F4E8C,#8DB4EE);font-size:13px;font-weight:600;cursor:pointer}
+.infos-btn:hover{background:var(--panel)}
+.infos-btn svg{width:16px;height:16px;flex:none}
+.infos{display:grid;gap:16px;max-height:min(60dvh,560px);overflow:auto;font-size:15px}
+.infos:focus{outline:none}
+.infos:focus-visible{outline:2px solid var(--line)}
+.infos h4{margin:0 0 4px;font:600 15px/1.4 var(--f-body)}
+.infos ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.infos .infos-grille{list-style:none;margin:4px 0 4px -20px}
+#dlg-body .infos-warn{padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--ink);font-size:14px}

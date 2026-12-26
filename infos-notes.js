@@ -1,0 +1,114 @@
+// Infos pratiques sur les notes, par matière (bouton « Infos pratiques » de chaque fiche matière).
+// Clé = code Aurion de la matière, le même que dans templates.js. Sans entrée ici, le bouton n'apparaît pas.
+//   source    : document d'où viennent les infos (obligatoire)
+//   confirmer : ce qui reste incertain ou date d'une autre année (optionnel)
+//   blocs     : [titre, [phrases]] ; un bloc par évaluation, puis les règles communes
+//   bareme    : dans une phrase, { bareme: [[critère, points], …] } affiche une grille de notation
+// Les pourcentages restent dans templates.js : ne pas les recopier ici.
+window.INFOS_NOTES = {
+  // Project Management
+  '1807': {
+    source: 'Supports du cours 2025-2026 (MyCourses)',
+    confirmer: "Ces infos viennent de l'année 2025-2026 : à vérifier en cours pour 2026-2027.",
+    blocs: [
+      ['Examen partiel', ['60 minutes, sur papier, en mars.', 'Porte sur les séances 1 à 3.']],
+      ['Examen final', ['90 minutes, sur papier, en fin de semestre.', 'Porte sur les séances 1 à 6 : théorie, exercices et lectures de cas.']],
+      ['Pour les deux examens', [
+        'Des QCM et surtout des problèmes à résoudre.',
+        'Un formulaire est fourni. Brouillon et calculatrice scientifique autorisés.',
+        "Pas de question sur le logiciel Gantt Project, ni sur la lecture du Tutorial 1 (golf)."
+      ]],
+      ['Rattrapage', ["Même contenu que l'examen final."]]
+    ]
+  },
+  // Quantitative Methods for Economics and Finance
+  '3297': {
+    source: 'Supports du cours (MyCourses)',
+    confirmer: "Le programme de l'examen final, le contenu des 2 quiz et leurs dates ne sont pas précisés.",
+    blocs: [
+      ['Examen partiel', ['Porte sur les chapitres 1 à 4.']],
+      ['Pour les examens', [
+        "Le formulaire n'est pas fourni : il faut connaître les formules.",
+        'Apporte un stylo, du papier et une calculatrice avec les touches nCr, eˣ et ln.',
+        "Dans un tableau d'amortissement, un solde final de 0,01 $ n'est pas pénalisé."
+      ]],
+      ['Quiz', ["Les quiz en ligne de MyCourses sont un entraînement : ils ne comptent pas dans la note et peuvent être refaits. Ne les confonds pas avec les 2 quiz notés."]]
+    ]
+  },
+  // Inferential Statistics
+  '4043': {
+    source: 'Page du cours 2026-2027 (MyCourses)',
+    confirmer: "Les diapositives d'introduction annoncent un QCM au partiel, mais pas la page du cours. Le programme exact du partiel et la présence d'un formulaire ne sont pas précisés.",
+    blocs: [
+      ['Examens', ['Partiel en mars, puis examen final.', 'Les deux sont sur papier, sans ordinateur.', 'La partie 3.b (proportion) est à apprendre seul.']],
+      ['Travail en cours', ["Les exercices sont vérifiés au début de certaines séances. Si le travail n'est pas fait, une exclusion est possible."]]
+    ]
+  },
+  // Algorithmic Thinking and Programming Structures
+  '3298': {
+    source: 'Présentation du cours 2026-2027 (MyCourses)',
+    confirmer: "Les Units au programme du partiel ne sont pas précisées (sans doute 1 à 6). Les QCM se rempliraient sur une feuille lue automatiquement : lis « Akindi Instructions » sur MyCourses avant l'examen.",
+    blocs: [
+      ['Examen partiel', ['Sur papier, après la séance 6.', 'Compte pour 6 points sur 20.']],
+      ['Examen final', ['Sur papier, après la séance 11.', 'Compte pour 14 points sur 20.']],
+      ['Bon à savoir', ["Écrire ses propres classes est facultatif et n'est pas noté."]]
+    ]
+  },
+  // Diversité
+  '1811': {
+    source: 'Syllabus étudiant 2026-2027 (ITC_1811)',
+    confirmer: "La date de l'examen et celle du rendu du projet sont données en classe.",
+    blocs: [
+      ['Contrôle continu : avatars culturels', [
+        '4 formulaires répartis dans le semestre (orientation civilisationnelle, Hall, Hofstede, Trompenaars), pour une seule note sur 20.',
+        'La note est calculée automatiquement : recopie les dimensions et les scores exactement comme dans les tableaux de MyCourses.',
+        "Garde tes avatars : ils servent à la dissertation de l'examen."
+      ]],
+      ['Projet de groupe (COF SWOT)', ['Avec ton groupe du Projet solidaire, mis en place à la séance 5.', 'À rendre en fin de semestre.']],
+      ['Examen final', ["2 heures, pendant la période d'examens.", 'En 2 parties : un QCM et une dissertation basée sur tes propres avatars culturels.']],
+      ['Rattrapage', ['Oral de 20 minutes.']]
+    ]
+  },
+  // English for Business S2
+  '1731': {
+    source: 'Course Content & Weightings, consignes CONT1 et CONT2 (MyCourses)',
+    confirmer: "Les dates des documents sont celles de l'année précédente. La durée de l'examen final, ses points par partie et le nombre de mots ne sont pas donnés.",
+    blocs: [
+      ['Participation', [
+        "Critères : présence, participation active, ambiance positive, anglais uniquement, attention et devoirs faits.",
+        "Pas de téléphone ni d'ordinateur, sauf accord du professeur.",
+        'Un retard compte comme une absence.'
+      ]],
+      ['Grammar tests', [
+        'Test 1, lesson 3 : passif (units 9-10) et modaux (11-14).',
+        'Test 2, lesson 5 : conditionnels (17-18) et phrasal verbs (22-23).',
+        'Test 3, lesson 8 : -ing ou infinitif (19-20) et make / do / have / get (25).'
+      ]],
+      ['CONT1 : vidéo individuelle de pitch produit', [
+        'Évalue le Module 2.',
+        { bareme: [['Grammaire et vocabulaire', 5], ['Organisation du discours', 5], ['Prononciation', 5], ['Communication', 5]] },
+        "À déposer sur MyCourses, jamais par e-mail. Il faut avoir regardé les vidéos de MyCourses pour pouvoir déposer.",
+        "Jusqu'à 48 h de retard : note divisée par deux. Au-delà : 0."
+      ]],
+      ['CONT2 : proposition de lancement en groupe', [
+        'Évalue les Modules 3 et 4, à la dernière séance (séance 9).',
+        'Envoie les diapos au professeur avant la séance. La diapo des sources est vérifiée.'
+      ]],
+      ['Examen final', ["Grammaire des 13 units, vocabulaire des 4 modules et une question d'expression écrite sur un module."]],
+      ['Présentations notées', ['Aucune note écrite (notecards) autorisée.', "En cas d'absence, préviens le professeur et ton groupe avant la séance."]]
+    ]
+  },
+  // Advanced Excel
+  '1803': {
+    source: 'Page du cours Advanced Excel (MyCourses)',
+    blocs: [
+      ['Small tests', [
+        '4 tests individuels, 0,5 point sur 20 chacun, corrigés automatiquement.',
+        'Le temps est limité (par exemple 90 minutes).',
+        'Fais exactement ce qui est demandé, et rien de plus.',
+        "Le test du Block 6 porte surtout sur le S1 et part d'un fichier .txt ou .csv : si le fichier n'est pas chargé, la note est 0."
+      ]],
+      ['Examen final', ["18 points sur 20, corrigé par une personne.", 'Peut porter sur tout ce qui a été travaillé.', 'À étudier aussi, selon le cours : TRANSPOSE et OFFSET (DECALER).']]
+    ]
+  }
+};
