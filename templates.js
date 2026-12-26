@@ -109,7 +109,11 @@ window.SEMESTER_TEMPLATES = [
         evals: [['Quiz 1', 5], ['Quiz 2', 5], ['Examen partiel (chapitres 1 à 4)', 40, 'MIDT'], ['Examen final', 50]]
       },
       { name: 'Financial Accounting Fundamentals', code: '3299', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'Inferential Statistics', code: '4043', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Inferential Statistics', code: '4043', ects: 2,
+        source: 'Page du cours 2026-2027 sur mycourses (partiel 40 %, final 60 %)',
+        evals: [['Examen partiel (mars)', 40, 'MIDT'], ['Examen final', 60]]
+      },
       {
         name: 'Algorithmic Thinking and Programming Structures', code: '3298', ects: 2,
         source: 'Présentation du cours 2026-2027 (les deux examens sont sur papier)',
