@@ -110,5 +110,33 @@ window.INFOS_NOTES = {
       ]],
       ['Examen final', ["18 points sur 20, corrigé par une personne.", 'Peut porter sur tout ce qui a été travaillé.', 'À étudier aussi, selon le cours : TRANSPOSE et OFFSET (DECALER).']]
     ]
+  },
+  // Robust and Fake Statistics in Business
+  '3525': {
+    source: "Présentation du cours et sujet d'exemple (MyCourses)",
+    confirmer: "La répartition des points entre les deux parties n'est pas donnée. La durée et les règles viennent d'un sujet d'une année précédente : à vérifier en cours.",
+    blocs: [
+      ['Examen final individuel', [
+        "C'est la seule évaluation du cours. Il a deux parties et dure 2 heures.",
+        'Aucun document de cours autorisé.',
+        "Seule la feuille de réponses compte. Donne 4 décimales, sauf autre consigne."
+      ]],
+      ['Partie 1 : étude de cas sur Excel', [
+        'Environ 40 minutes, sur un grand fichier de données. Les ordinateurs sont ensuite éteints.',
+        'Tu recopies tes résultats sur papier : le fichier Excel ne rapporte pas de points.',
+        "Tu dois quand même déposer le fichier : sans dépôt, cette partie vaut 0.",
+        "Aucun aménagement si ton ordinateur plante : enregistre souvent."
+      ]],
+      ['Partie 2 : questions sur papier', [
+        'Un QCM, puis des exercices ou des questions ouvertes.',
+        "QCM : une seule bonne réponse, pas de points négatifs, 0 si tu coches deux réponses. N'oublie pas d'indiquer la version de ton sujet, sinon tu risques une pénalité.",
+        'Calculatrice non programmable autorisée.'
+      ]],
+      ['Travail en cours', [
+        'Le travail préparatoire est vérifié : sans lui, une exclusion de la séance est possible.',
+        'Entraîne-toi aux tableaux croisés dynamiques sur le fichier « Bank ».',
+        'La séance 1 peut commencer par un QCM.'
+      ]]
+    ]
   }
 };

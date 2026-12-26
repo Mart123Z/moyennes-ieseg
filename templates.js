@@ -144,7 +144,7 @@ window.SEMESTER_TEMPLATES = [
         source: 'Page du cours Advanced Excel sur mycourses, « Small tests » (4 × 0,5 pt + 18 pts sur 20)',
         evals: [['Small test 1', 2.5], ['Small test 2', 2.5], ['Small test 3', 2.5], ['Small test 4', 2.5], ['Examen final Excel', 90]]
       },
-      { name: 'Robust and Fake Statistics in Business', code: '3525', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      { name: 'Robust and Fake Statistics in Business', code: '3525', ects: 1, source: 'Présentation du cours sur mycourses (examen final individuel, seule évaluation)', evals: [['Examen final', 100]] },
       { name: 'Introduction to Web Development', code: '1810', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] }
     ]
   }
