@@ -98,8 +98,16 @@ window.SEMESTER_TEMPLATES = [
     name: 'PGE Bachelor 1 — Semestre 2 (2026-2027)',
     note: "Matières et crédits ECTS relevés sur Aurion (Mes cours). Les évaluations et leurs pondérations sont ajoutées au fur et à mesure. Décoche les matières que tu ne suis pas.",
     subjects: [
-      { name: 'Project Management', code: '1807', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'Quantitative Methods for Economics and Finance', code: '3297', ects: 3, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Project Management', code: '1807', ects: 3,
+        source: 'Supports du cours 2025-2026 sur mycourses (examens sur papier), à confirmer pour 2026-2027',
+        evals: [['Examen partiel (séances 1 à 3)', 30, 'MIDT'], ['Examen final (séances 1 à 6)', 70]]
+      },
+      {
+        name: 'Quantitative Methods for Economics and Finance', code: '3297', ects: 3,
+        source: 'Supports du cours sur mycourses (partiel 40 %, final 50 %, 2 quiz à 5 %)',
+        evals: [['Quiz 1', 5], ['Quiz 2', 5], ['Examen partiel (chapitres 1 à 4)', 40, 'MIDT'], ['Examen final', 50]]
+      },
       { name: 'Financial Accounting Fundamentals', code: '3299', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       { name: 'Inferential Statistics', code: '4043', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
       {
