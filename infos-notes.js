@@ -159,6 +159,32 @@ window.INFOS_NOTES = {
       ['Examen final', ["18 points sur 20, corrigé par une personne.", 'Peut porter sur tout ce qui a été travaillé.', 'À étudier aussi, selon le cours : TRANSPOSE et OFFSET (DECALER).']]
     ]
   },
+  // APTB II (IA et esprit critique)
+  '4044': {
+    source: 'Consigne du devoir maison et glossaire de révision (MyCourses)',
+    confirmer: "Les documents ne sont pas datés. Seule la vidéo a un poids connu : le reste de la note, la durée et la forme de l'examen ne sont pas précisés.",
+    blocs: [
+      ['Vidéo « Tribunal de l’IA » (en groupe)', [
+        'Groupes de 5, travail à faire entre les séances 2 et 3.',
+        'Un procès filmé : plaignant, avocat du plaignant, avocats de la défense, experts techniques, expert éthique, témoins et juge. Chaque membre a au moins un rôle.',
+        '6 minutes maximum : au-delà, la vidéo est considérée comme nulle.',
+        "Fichier .mp4 à envoyer au professeur au plus tard la veille du dernier cours. Un smartphone suffit, aucun montage sophistiqué n'est attendu.",
+        'Chaque argument reçoit une objection, et le juge termine par une décision justifiée.'
+      ]],
+      ['Critères de notation de la vidéo', [
+        "Clarté de l'argumentation et qualité du raisonnement.",
+        'Utilisation des notions du cours.',
+        'Capacité à formuler et traiter une objection.',
+        'Respect de la durée, implication de tous et créativité.'
+      ]],
+      ['Usage de l’IA pour ce devoir', [
+        "Déconseillé, mais pas interdit. N'utilise pas l'IA pour chercher tes arguments : toute la classe est pénalisée si les devoirs se ressemblent."
+      ]],
+      ['Examen', [
+        'Le glossaire aide à réviser, mais il ne couvre pas tout : les autres sujets vus en cours peuvent aussi tomber. Révise avec tes notes.'
+      ]]
+    ]
+  },
   // Robust and Fake Statistics in Business
   '3525': {
     source: "Présentation du cours et sujet d'exemple (MyCourses)",

@@ -146,7 +146,11 @@ window.SEMESTER_TEMPLATES = [
       },
       { name: 'LV1 – Espagnol', ects: null, ectsProvisoire: 2, source: 'Pas encore sur Aurion au 18/12/2026 : 2 ECTS supposés, comme au S1 (total du S2 : 30)', evals: [] },
       { name: 'LV2 – Chinois', code: '3481', ects: 0, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
-      { name: 'Academic & Professional Toolbox 2', code: '4044', ects: 1, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Academic & Professional Toolbox 2', code: '4044', ects: 1,
+        source: 'Consigne du devoir « Tribunal de l’IA » sur mycourses (30 %) ; les autres évaluations ne sont pas encore publiées',
+        evals: [['Vidéo « Tribunal de l’IA » (groupe)', 30]]
+      },
       {
         name: 'Advanced Excel', code: '1803', ects: 1, regroupe: 'Small test',
         source: 'Page du cours Advanced Excel sur mycourses, « Small tests » (4 × 0,5 pt + 18 pts sur 20)',
