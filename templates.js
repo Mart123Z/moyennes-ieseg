@@ -108,7 +108,11 @@ window.SEMESTER_TEMPLATES = [
         source: 'Supports du cours sur mycourses (partiel 40 %, final 50 %, 2 quiz à 5 %)',
         evals: [['Quiz 1', 5], ['Quiz 2', 5], ['Examen partiel (chapitres 1 à 4)', 40, 'MIDT'], ['Examen final', 50]]
       },
-      { name: 'Financial Accounting Fundamentals', code: '3299', ects: 2, source: 'Aurion, « Mes cours » 2026-2027 ; évaluations à venir', evals: [] },
+      {
+        name: 'Financial Accounting Fundamentals', code: '3299', ects: 2,
+        source: 'Supports du cours 2025-2026 sur mycourses (jeu 30 %, final 70 %), à confirmer pour 2026-2027',
+        evals: [['Accounting game (groupe)', 30], ['Examen final', 70]]
+      },
       {
         name: 'Inferential Statistics', code: '4043', ects: 2,
         source: 'Page du cours 2026-2027 sur mycourses (partiel 40 %, final 60 %)',

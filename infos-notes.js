@@ -35,6 +35,28 @@ window.INFOS_NOTES = {
       ['Quiz', ["Les quiz en ligne de MyCourses sont un entraînement : ils ne comptent pas dans la note et peuvent être refaits. Ne les confonds pas avec les 2 quiz notés."]]
     ]
   },
+  // Financial Accounting Fundamentals
+  '3299': {
+    source: 'Supports du cours 2025-2026 (MyCourses)',
+    confirmer: "Ces infos viennent de l'année 2025-2026 : à vérifier en cours pour 2026-2027.",
+    blocs: [
+      ['Accounting game (en groupe)', [
+        "Équipes de 4 ou 5, formées par l'enseignant.",
+        'La séance 5 présente les règles, avec un tour pour rien. Le jeu occupe ensuite les séances 6 à 8.',
+        'Chaque tour est noté : révise les notions et refais les exercices avant.'
+      ]],
+      ['Examen final individuel', [
+        '1 h 30, sur tout le cours : théorie et exercices pratiques, proches de ceux faits en classe.',
+        'Seulement des questions ouvertes, pas de QCM.',
+        'Tu dois construire seul les tableaux et les états financiers, et écrire les formules.',
+        'Calculatrice non programmable autorisée, aucun autre document.'
+      ]],
+      ['Travail en cours', [
+        'Avant chaque séance : lis les diapositives, regarde les vidéos et fais les deux exercices. Un étudiant tiré au hasard en corrige un.',
+        "Présence contrôlée. Pas de téléphone ni d'ordinateur."
+      ]]
+    ]
+  },
   // Inferential Statistics
   '4043': {
     source: 'Page du cours 2026-2027 (MyCourses)',
