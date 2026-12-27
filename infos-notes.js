@@ -24,11 +24,17 @@ window.INFOS_NOTES = {
   // Quantitative Methods for Economics and Finance
   '3297': {
     source: 'Supports du cours (MyCourses)',
-    confirmer: "Le programme de l'examen final, le contenu des 2 quiz et leurs dates ne sont pas précisés.",
+    confirmer: "Le format et le programme de l'examen final viennent d'une annonce d'avril 2026 : à vérifier en cours pour 2026-2027. Le contenu des 2 quiz et leurs dates ne sont pas précisés.",
     blocs: [
-      ['Examen partiel', ['Porte sur les chapitres 1 à 4.']],
+      ['Examen partiel', ['Porte sur les chapitres 1 à 4.', 'Même format que le final en 2026 : QCM sur 10 points, problèmes sur 20 points.']],
+      ['Examen final', [
+        '2 h, sur papier : QCM sur 10 points et problèmes sur 20 points.',
+        'Chapitres 1, 2 et 5 à 10. Les chapitres 3 et 4 n’étaient pas au programme en 2026.',
+        'À réviser : diapos, exit tickets, concept checks et problem sets.',
+        'Un formulaire était fourni pour les chapitres 8, 9 et 10 seulement.'
+      ]],
       ['Pour les examens', [
-        "Le formulaire n'est pas fourni : il faut connaître les formules.",
+        "En dehors des chapitres 8 à 10 au final, aucun formulaire n'est annoncé : il faut connaître les formules.",
         'Apporte un stylo, du papier et une calculatrice avec les touches nCr, eˣ et ln.',
         "Dans un tableau d'amortissement, un solde final de 0,01 $ n'est pas pénalisé."
       ]],
@@ -156,7 +162,7 @@ window.INFOS_NOTES = {
         'Fais exactement ce qui est demandé, et rien de plus.',
         "Le test du Block 6 porte surtout sur le S1 et part d'un fichier .txt ou .csv : si le fichier n'est pas chargé, la note est 0."
       ]],
-      ['Examen final', ["18 points sur 20, corrigé par une personne.", 'Peut porter sur tout ce qui a été travaillé.', 'À étudier aussi, selon le cours : TRANSPOSE et OFFSET (DECALER).']]
+      ['Examen final', ["18 points sur 20, corrigé par une personne.", 'Peut porter sur tout ce qui a été travaillé.', 'Sans document, sans IA et sans MyCourses : seul le fichier Excel de l’examen reste ouvert.', 'La fonction utilisée compte, pas seulement le résultat : une valeur tapée à la main vaut 0. Fais référence aux cellules pour que tout se mette à jour.', 'À étudier aussi, selon le cours : TRANSPOSE et OFFSET (DECALER).']]
     ]
   },
   // APTB II (IA et esprit critique)
